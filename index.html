@@ -2,41 +2,84 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>My Mini-Game Arcade</title>
+<title>The Mini-Game Arcade</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
-  body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;
-    background:radial-gradient(circle at 30% 20%,#2a1442,#0c0812 70%);color:#fff;padding:1.5rem}
-  .wrap{max-width:760px;width:100%;text-align:center}
-  h1{font-size:clamp(2rem,7vw,3.2rem);margin:0 0 .4rem;letter-spacing:.02em}
-  p{color:#cfc3e0;margin:0 0 1.6rem}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem}
-  a.card{display:block;text-decoration:none;color:#fff;background:rgba(255,255,255,.06);
-    border:2px solid #e0b04a;border-radius:18px;padding:1.3rem 1rem;
-    box-shadow:0 0 24px rgba(224,176,74,.15);transition:transform .15s,box-shadow .15s}
-  a.card:hover{transform:translateY(-4px);box-shadow:0 0 34px rgba(224,176,74,.35)}
-  a.card b{display:block;font-size:1.2rem;margin-bottom:.35rem}
-  a.card span{font-size:.9rem;color:#d8cbe8}
+  :root{--gold:#e0b04a;--night:#0c0812}
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100vh;padding:2rem 1.25rem;font-family:"Nunito",system-ui,sans-serif;font-weight:600;
+    background:
+      radial-gradient(90% 60% at 15% 0%,rgba(15,139,141,.3),transparent 60%),
+      radial-gradient(80% 60% at 85% 10%,rgba(193,18,31,.26),transparent 60%),
+      radial-gradient(100% 80% at 50% 100%,#24182e,#0c0812 75%);
+    color:#f6efe6;display:flex;flex-direction:column;align-items:center;
+  }
+  .wrap{max-width:820px;width:100%;text-align:center}
+  h1{
+    font-family:"Cinzel",Georgia,serif;font-size:clamp(1.9rem,6.5vw,3rem);
+    margin:.2rem 0 .4rem;color:#fff;letter-spacing:.03em;
+    text-shadow:0 0 22px rgba(224,176,74,.5);
+  }
+  .sub{color:#d7c8b6;margin:0 0 1.8rem;font-size:1rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem;text-align:left}
+  a.card{
+    display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;color:#fff;
+    background:rgba(18,13,26,.82);border:2px solid var(--gold);border-radius:18px;
+    padding:1.25rem 1.1rem;min-height:140px;
+    box-shadow:0 0 24px rgba(224,176,74,.14),inset 0 0 24px rgba(0,0,0,.45);
+    transition:transform .15s,box-shadow .15s,border-color .15s;
+  }
+  a.card:hover{
+    transform:translateY(-5px);
+    box-shadow:0 0 36px rgba(224,176,74,.35);
+    border-color:#ffd369;
+  }
+  .emoji{font-size:2rem;margin-bottom:.45rem;line-height:1}
+  .card b{font-family:"Cinzel",Georgia,serif;font-size:1.08rem;margin-bottom:.35rem;color:#ffd369;display:block}
+  .card span{font-size:.9rem;color:#dfd2e8;line-height:1.4}
+  footer{margin-top:2rem;color:#a99bb8;font-size:.85rem}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Mini-Game Arcade</h1>
-  <p>Pick a game 👇</p>
+  <p class="sub">Pick a game 👇</p>
+
   <div class="grid">
     <a class="card" href="./ruby/">
-      <b>🐱🐶 Kenji &amp; Bowser</b>
-      <span>Photos, puzzle, memory &amp; shuffle</span>
+      <div><div class="emoji">🐱🐶</div><b>Kenji &amp; Bowser</b></div>
+      <span>Photo puzzle, falling photos, memory, love quiz &amp; shuffle</span>
     </a>
-    <a class="card" href="./drop-haul/">
-      <b>🦙 Drop &amp; Haul</b>
-      <span>Storm, llamas, heist &amp; fragile haul</span>
+
+    <a class="card" href="./jingle-jam/">
+      <div><div class="emoji">🎅🧝</div><b>Jingle Jam</b></div>
+      <span>Find Santa, Whack-an-Elf &amp; Gift Catcher</span>
     </a>
-    <a class="card" href="./dark-noel/">
-      <b>🎄 Dark Noël</b>
-      <span>Simon, snowball storm &amp; timing</span>
+
+    <a class="card" href="./berserk/">
+      <div><div class="emoji">⚔️🦅</div><b>Berserk: Trials of the Hawk</b></div>
+      <span>Lore trivia, riddles &amp; Which Hawk are you?</span>
+    </a>
+
+    <a class="card" href="./snowed-in/">
+      <div><div class="emoji">🌌🌨️</div><b>Snowed In</b></div>
+      <span>10 winter riddles, ciphers &amp; a glowing Christmas tree</span>
+    </a>
+
+    <a class="card" href="./restricted/">
+      <div><div class="emoji">🕯️📜</div><b>The Restricted Section Exam</b></div>
+      <span>12 hard Harry Potter questions · 25s each</span>
+    </a>
+
+    <a class="card" href="./ravenclaw/">
+      <div><div class="emoji">🦅🎄</div><b>A Ravenclaw Christmas Quiz</b></div>
+      <span>10 festive Harry Potter questions</span>
     </a>
   </div>
+
+  <footer>Merry Christmas ♡</footer>
 </div>
 </body>
 </html>
