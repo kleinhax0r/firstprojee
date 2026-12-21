@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My Mini-Game Arcade</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;
+    background:radial-gradient(circle at 30% 20%,#2a1442,#0c0812 70%);color:#fff;padding:1.5rem}
+  .wrap{max-width:760px;width:100%;text-align:center}
+  h1{font-size:clamp(2rem,7vw,3.2rem);margin:0 0 .4rem;letter-spacing:.02em}
+  p{color:#cfc3e0;margin:0 0 1.6rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem}
+  a.card{display:block;text-decoration:none;color:#fff;background:rgba(255,255,255,.06);
+    border:2px solid #e0b04a;border-radius:18px;padding:1.3rem 1rem;
+    box-shadow:0 0 24px rgba(224,176,74,.15);transition:transform .15s,box-shadow .15s}
+  a.card:hover{transform:translateY(-4px);box-shadow:0 0 34px rgba(224,176,74,.35)}
+  a.card b{display:block;font-size:1.2rem;margin-bottom:.35rem}
+  a.card span{font-size:.9rem;color:#d8cbe8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Mini-Game Arcade</h1>
+  <p>Pick a game 👇</p>
+  <div class="grid">
+    <a class="card" href="./kenji/">
+      <b>🐱🐶 Kenji &amp; Bowser</b>
+      <span>Photos, puzzle, memory &amp; shuffle</span>
+    </a>
+    <a class="card" href="./drop-haul/">
+      <b>🦙 Drop &amp; Haul</b>
+      <span>Storm, llamas, heist &amp; fragile haul</span>
+    </a>
+    <a class="card" href="./dark-noel/">
+      <b>🎄 Dark Noël</b>
+      <span>Simon, snowball storm &amp; timing</span>
+    </a>
+  </div>
+</div>
+</body>
+</html>
