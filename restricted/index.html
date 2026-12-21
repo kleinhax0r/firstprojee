@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Restricted Section Exam</title>
+<meta name="claude:search" content="A very hard Harry Potter trivia exam styled as a candlelit library with dark wood, parchment and floating embers. Twelve timed multiple-choice questions on deep-cut book and film lore, made as a Secret Santa gift. Similar to a wizarding trivia challenge.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cinzel:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0e0805; --deep:#2b1a10; --bronze:#a8702a; --gold:#f2c46d; --frost:#f3e6c8; --holly:#8b1e1e; --pine:#4f7a3a;
+  --serif:"IM Fell English",Georgia,serif; --display:"Cinzel","Trajan Pro",Georgia,serif;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:dark;
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100%;background:radial-gradient(120% 80% at 50% 0%,var(--deep),var(--night) 70%);color:var(--frost);font-family:var(--serif);font-size:1.18rem;line-height:1.6}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.15;margin:0 0 .75rem;color:var(--gold);letter-spacing:.02em}
+h1{font-size:clamp(2rem,8vw,3.2rem)}
+h2{font-size:clamp(1.3rem,5vw,1.7rem);font-weight:600;color:var(--frost)}
+p{margin:0 0 1rem}
+.lights{display:flex;justify-content:space-between;margin:0 -.25rem 1.5rem;border-top:2px solid #5a3b22;padding-top:0}
+.lights i{width:14px;height:20px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;margin-top:-1px;box-shadow:0 0 14px currentColor;background:currentColor}
+.lights i:nth-child(3n+1){color:#ffb347}.lights i:nth-child(3n+2){color:#ffd27a}.lights i:nth-child(3n){color:#ff9a3c}
+@media(prefers-reduced-motion:no-preference){.lights i{animation:glow 2.6s ease-in-out infinite}.lights i:nth-child(odd){animation-delay:1.3s}}
+@keyframes glow{50%{opacity:.45}}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(233,194,122,.45);border-radius:14px;padding:1.5rem 1.25rem}
+.btn{font-family:var(--display);font-weight:600;font-size:1rem;letter-spacing:.04em;color:var(--night);background:linear-gradient(180deg,var(--gold),var(--bronze));border:0;border-radius:999px;padding:.85rem 1.6rem;cursor:pointer;min-height:48px}
+.btn:hover{filter:brightness(1.08)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.seal{display:block;margin:0 auto 1.25rem;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e04a5b,var(--holly) 60%,#7d1625);display:grid;place-items:center;font-size:2.6rem;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.center{text-align:center}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:1.25rem}
+.bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--bronze),var(--gold));transition:width .4s}
+.opts{display:grid;gap:.65rem;margin:1.1rem 0}
+.opt{font:inherit;text-align:left;color:var(--frost);background:rgba(14,8,5,.7);border:1px solid #7a5a35;border-radius:10px;padding:.8rem 1rem;cursor:pointer;min-height:48px}
+.opt:hover:not([disabled]){border-color:var(--gold)}
+.opt.right{border-color:#5fd08f;background:rgba(47,122,82,.45)}
+.opt.wrong{border-color:#ff6f80;background:rgba(184,40,58,.4)}
+.opt[disabled]{cursor:default}
+.note{min-height:3.2rem;font-style:italic;color:var(--gold)}
+.meta{font-family:var(--display);font-size:.9rem;color:#c9b48a;margin-bottom:.5rem}
+.score{font-family:var(--display);font-size:3rem;color:var(--gold);margin:.25rem 0}
+.hidden{display:none}
+.sig{margin-top:1.5rem;color:#c9b48a;font-size:1.1rem}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.7rem 1.25rem;background:rgba(14,8,5,.9);backdrop-filter:blur(8px);border-bottom:1px solid rgba(233,194,122,.35)}
+.top .brand{font-family:var(--display);font-weight:800;color:var(--gold);text-decoration:none;font-size:1rem}
+.top nav{display:flex;gap:1.1rem}
+.top nav a{color:var(--frost);text-decoration:none;font-size:1.05rem}
+.top nav a:hover{color:var(--gold)}
+#about{margin-top:3rem}
+.tiles{display:grid;gap:.9rem}
+.tile{border-left:3px solid var(--bronze);padding:.2rem 0 .2rem 1rem}
+.tile h3{font-family:var(--display);font-size:1.05rem;color:var(--gold);margin:0 0 .2rem}
+.tile p{margin:0;color:#e0d0aa}
+footer{position:relative;z-index:1;text-align:center;padding:1.5rem 1.25rem 2.5rem;color:#c9b48a;border-top:1px solid rgba(233,194,122,.25)}
+#quizzone{scroll-margin-top:4rem}
+.timer{font-family:var(--display);color:var(--gold);margin-bottom:.5rem}
+.timer.low{color:#ff8a98}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.6))}
+.card{background:linear-gradient(160deg,rgba(243,230,200,.1),rgba(243,230,200,.03));box-shadow:0 10px 40px rgba(0,0,0,.45)}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<header class="top"><a class="brand" href="#quizzone">📜 The Restricted Section</a><nav><a href="#quizzone">The quiz</a><a href="#about">About</a></nav></header>
+<main>
+  <div id="quizzone" class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+  <section id="start" class="card center">
+    <div class="seal" aria-hidden="true">🕯️</div>
+    <h1>The Restricted Section has opened for you</h1>
+    <p>Twelve brutal questions from the books and films. 25 seconds each. No hints. Only true Ravenclaws survive.</p>
+    <button class="btn" id="go">Open the forbidden book</button>
+  </section>
+
+  <section id="quiz" class="card hidden" aria-live="polite">
+    <div class="bar"><b id="prog"></b></div>
+    <div class="meta" id="count"></div>
+    <div class="timer" id="timer"></div>
+    <h2 id="q"></h2>
+    <div class="opts" id="opts"></div>
+    <p class="note" id="note"></p>
+    <button class="btn hidden" id="next">Next question</button>
+  </section>
+
+  <section id="end" class="card center hidden">
+    <div class="meta">Your final score</div>
+    <div class="score" id="score"></div>
+    <h2 id="verdict"></h2>
+    <p id="msg"></p>
+    <p class="sig" id="sig"></p>
+    <button class="btn" id="again">Play again</button>
+  </section>
+<section id="about">
+    <h2>What’s inside</h2>
+    <div class="tiles">
+      <div class="tile"><h3>12 hard questions</h3><p>Deep-cut lore from the books and films, with a fact after every answer.</p></div>
+      <div class="tile"><h3>25 seconds each</h3><p>Think fast. When the timer runs out, the answer counts as wrong.</p></div>
+      <div class="tile"><h3>A gift at the end</h3><p>Finish the exam to read a message from your Secret Santa.</p></div>
+    </div>
+  </section>
+</main>
+<footer>Made with 🎄 and a lot of patience by your Secret Santa. Happy Christmas.</footer>
+
+<script>
+// Edit these two lines to personalise the ending.
+var FRIEND = "";
+var MESSAGE = "Merry Christmas! Wherever your gift is hiding, I hope it is as good as a warm Butterbeer on a snowy night.";
+
+var Q = [
+ {q:"Who killed Helena Ravenclaw, the Grey Lady?",
+  o:["The Bloody Baron","Tom Riddle","Salazar Slytherin","The Fat Friar"],a:0,
+  n:"He killed her after she refused to return with him, then took his own life."},
+ {q:"Which of these is NOT one of Dumbledore’s middle names?",
+  o:["Percival","Wulfric","Cuthbert","Brian"],a:2,
+  n:"His full name is Albus Percival Wulfric Brian Dumbledore."},
+ {q:"What is Nearly Headless Nick’s full name?",
+  o:["Sir Patrick Delaney-Podmore","Sir Nicholas de Mimsy-Porpington","Sir Cadogan de Fauxbourg","Sir Nigel Fenwick-Hargreaves"],a:1,
+  n:"Sir Patrick Delaney-Podmore led the Headless Hunt and turned him away."},
+ {q:"Who wrote the book “Hogwarts: A History”?",
+  o:["Newt Scamander","Rita Skeeter","Gilderoy Lockhart","Bathilda Bagshot"],a:3,
+  n:"She also lived in Godric’s Hollow."},
+ {q:"Which Peverell brother owned the Elder Wand?",
+  o:["Cadmus","Ignotus","Antioch","Marvolo"],a:2,
+  n:"Cadmus had the Resurrection Stone and Ignotus had the Cloak."},
+ {q:"What wood is Voldemort’s wand made of?",
+  o:["Holly","Yew","Elder","Willow"],a:1,
+  n:"Yew, with a phoenix feather core from Fawkes, the twin of Harry’s."},
+ {q:"Which Horcrux did Dumbledore destroy before he died?",
+  o:["Slytherin’s locket","Hufflepuff’s cup","Nagini","Marvolo Gaunt’s ring"],a:3,
+  n:"He used Gryffindor’s sword, and the curse on the ring blackened his hand."},
+ {q:"What charm did Hermione put on the Galleons used by Dumbledore’s Army?",
+  o:["Fidelius Charm","Protean Charm","Confundus Charm","Muffliato"],a:1,
+  n:"The coins changed to show the date of the next meeting."},
+ {q:"What was the name of Voldemort’s mother?",
+  o:["Narcissa Malfoy","Hepzibah Smith","Merope Gaunt","Mafalda Hopkirk"],a:2,
+  n:"She died not long after Tom Riddle was born in an orphanage."},
+ {q:"Which former Hogwarts headmaster was a member of the Black family?",
+  o:["Armando Dippet","Dexter Fortescue","Dilys Derwent","Phineas Nigellus Black"],a:3,
+  n:"His portrait hangs in the headmaster’s office and in Grimmauld Place."},
+ {q:"Which book does Hermione take the Polyjuice Potion recipe from?",
+  o:["Advanced Potion-Making","Moste Potente Potions","Magical Drafts and Potions","The Standard Book of Spells"],a:1,
+  n:"She got it from the Restricted Section, with a signature from Lockhart."},
+ {q:"Who won the Quidditch World Cup final in Goblet of Fire?",
+  o:["Bulgaria","Scotland","Ireland","Transylvania"],a:2,
+  n:"Krum caught the Snitch, but Ireland still won, 170 to 160."}
+];
+
+var i=0, pts=0, locked=false;
+var $=function(id){return document.getElementById(id)};
+function show(id){["start","quiz","end"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)})}
+var tm=null,left=0;
+function tick(){$("timer").textContent="⏳ "+left+"s";$("timer").classList.toggle("low",left<=8)}
+function startTimer(){clearInterval(tm);left=25;tick();tm=setInterval(function(){left--;tick();if(left<=0){clearInterval(tm);pick(-1)}},1000)}
+function render(){
+  var c=Q[i]; locked=false; startTimer();
+  $("count").textContent="Question "+(i+1)+" of "+Q.length;
+  $("prog").style.width=(i/Q.length*100)+"%";
+  $("q").textContent=c.q; $("note").textContent=""; $("next").classList.add("hidden");
+  var box=$("opts"); box.innerHTML="";
+  c.o.forEach(function(t,k){
+    var b=document.createElement("button"); b.className="opt"; b.textContent=t;
+    b.onclick=function(){pick(k)}; box.appendChild(b);
+  });
+}
+function pick(k){
+  if(locked)return; locked=true; clearInterval(tm); $("timer").textContent="";
+  var c=Q[i], bs=document.querySelectorAll(".opt");
+  bs.forEach(function(b,j){b.disabled=true; if(j===c.a)b.classList.add("right")});
+  if(k===c.a){pts++; $("note").textContent="Correct. "+c.n}
+  else{if(k>=0)bs[k].classList.add("wrong"); $("note").textContent=(k<0?"Time’s up. ":"Not quite. ")+c.n}
+  var n=$("next"); n.textContent=(i===Q.length-1)?"See my score":"Next question"; n.classList.remove("hidden"); n.focus();
+}
+function finish(){
+  show("end");
+  $("score").textContent=pts+" / "+Q.length;
+  var v=pts===Q.length?"Flawless. Rowena herself would bow.":pts>=10?"Ravenclaw royalty.":pts>=7?"A true Ravenclaw.":pts>=4?"Bookworm in training.":"Back to the library with you.";
+  $("verdict").textContent=v;
+  $("msg").textContent=MESSAGE;
+  $("sig").textContent=(FRIEND?"For "+FRIEND+", ":"")+"from your Secret Santa 🎄";
+}
+$("go").onclick=function(){i=0;pts=0;show("quiz");render()};
+$("next").onclick=function(){i++; if(i>=Q.length)finish(); else render()};
+$("again").onclick=function(){show("start")};
+
+// Rising embers
+(function(){
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var c=$("snow"),x=c.getContext("2d"),f=[],W,H;
+  function size(){W=c.width=innerWidth;H=c.height=innerHeight}
+  size(); addEventListener("resize",size);
+  for(var k=0;k<70;k++)f.push({x:Math.random()*2000,y:Math.random()*1200,r:Math.random()*2.2+.6,s:Math.random()*.7+.3,d:Math.random()*6});
+  (function tick(){
+    x.clearRect(0,0,W,H); x.fillStyle="rgba(255,190,90,.75)";
+    f.forEach(function(p){
+      p.y-=p.s*.7; p.d+=.01; p.x+=Math.sin(p.d)*.4;
+      if(p.y<-5){p.y=H+5;p.x=Math.random()*W}
+      x.beginPath(); x.arc(p.x%W,p.y,p.r,0,6.3); x.fill();
+    });
+    requestAnimationFrame(tick);
+  })();
+})();
+</script>
+</body>
+</html>

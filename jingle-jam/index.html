@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jingle Jam: A Christmas Mini-Game Arcade</title>
+<meta name="claude:search" content="An animated Christmas arcade website with three mini-games: Find Santa (four rounds of hide and seek with decoys), Whack-an-Elf (fifty seconds, with trolls to avoid) and Gift Catcher (catch gifts in a sleigh while a troll flips your controls). Snowfall, iris-wipe transitions, ratings from Bad to Spotless and a final Santa's Report with stats. Similar to a holiday browser game collection.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#e63946;--gold:#ffd166;--ink:#120a33;--hf:"Chewy","Comic Sans MS",cursive;--bf:"Nunito","Segoe UI",system-ui,sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html,body{height:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:linear-gradient(180deg,#0d0f3d,#2a2672 45%,#7b3f8c 80%,#d9637a);color:#fff;font-family:var(--bf);font-weight:600;overflow:hidden;touch-action:manipulation}
+.moon{position:fixed;top:7%;right:9%;width:min(22vw,120px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe8,#f3e6b3 70%);box-shadow:0 0 60px 20px rgba(255,244,190,.35);animation:glow 6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 90px 34px rgba(255,244,190,.5)}}
+.fly{position:fixed;top:14%;left:-30%;font-size:2rem;white-space:nowrap;animation:fly 26s linear infinite;z-index:1}
+.fly span{display:inline-block;animation:bob 2.5s ease-in-out infinite}
+@keyframes fly{to{left:110%}}@keyframes bob{50%{transform:translateY(-14px) rotate(-6deg)}}
+.village{position:fixed;left:0;bottom:0;width:100%;height:24vh;z-index:0}
+.win{animation:fl 3s ease-in-out infinite}.win:nth-child(odd){animation-delay:1.2s}
+@keyframes fl{50%{opacity:.55}}
+#snow{position:fixed;inset:0;z-index:1;pointer-events:none}
+main{position:relative;z-index:2;height:100dvh;max-width:720px;margin:0 auto}
+.scr{display:none;flex-direction:column;height:100%;padding:.8rem}.scr.on{display:flex}
+.panel{margin:auto;text-align:center;background:rgba(18,10,51,.7);backdrop-filter:blur(6px);border:3px solid #fff;border-radius:28px;padding:1.6rem 1.2rem;box-shadow:0 8px 0 rgba(0,0,0,.25);animation:pop .6s both;max-width:560px;width:100%}
+@keyframes pop{from{opacity:0;transform:scale(.8) translateY(20px)}}
+h1,h2{font-family:var(--hf);font-weight:400;margin:0 0 .4rem;line-height:1.05;color:var(--gold);text-shadow:0 4px 0 #8a1c26}
+h1{font-size:clamp(3.2rem,15vw,5.2rem)}h2{font-size:clamp(1.8rem,8vw,2.6rem)}
+p{margin:0 0 1.1rem}
+.hero{font-size:3rem;margin-bottom:.4rem;display:flex;gap:.6rem;justify-content:center}
+.hero span{animation:bob 2s ease-in-out infinite}.hero span:nth-child(2){animation-delay:.3s}.hero span:nth-child(3){animation-delay:.6s}.hero span:nth-child(4){animation-delay:.9s}
+.btn{font-family:var(--hf);font-size:1.4rem;color:#fff;background:repeating-linear-gradient(-45deg,#e63946 0 14px,#c1272d 14px 28px);border:3px solid #fff;border-radius:999px;padding:.55rem 1.8rem;min-height:50px;cursor:pointer;box-shadow:0 6px 0 #7a0f17;transition:transform .1s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #7a0f17}.btn:disabled{opacity:.5}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.hud{display:flex;justify-content:space-between;align-items:center;font-family:var(--hf);font-size:1.5rem;margin-bottom:.4rem}
+.hud b{font-weight:400;color:var(--gold)}
+.tb{height:14px;border:2px solid #fff;border-radius:9px;overflow:hidden;margin-bottom:.6rem;background:rgba(0,0,0,.35)}
+.tb i{display:block;height:100%;width:100%;background:repeating-linear-gradient(-45deg,#e63946 0 10px,#fff 10px 20px);background-size:28px 28px;animation:stripe .6s linear infinite}
+@keyframes stripe{to{background-position:28px 0}}
+.field{position:relative;flex:1;overflow:hidden;border-radius:22px;border:3px solid #fff;background:rgba(255,255,255,.12)}
+.ch{position:absolute;background:none;border:0;padding:0;line-height:1;cursor:pointer;animation:drift var(--t) ease-in-out infinite alternate;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+@keyframes drift{to{transform:translate(var(--dx),var(--dy)) rotate(8deg)}}
+.ch.nope{opacity:.3;filter:grayscale(1)}
+.ch.reveal{filter:drop-shadow(0 0 12px #ffd166) drop-shadow(0 0 20px #ffd166);z-index:9}
+.splat{position:absolute;width:42%;aspect-ratio:1;border-radius:50% 45% 55% 50%;background:radial-gradient(#fff 55%,#dbe8ff);transform:translate(-50%,-50%);animation:splat 1.8s both;pointer-events:none;z-index:20}
+@keyframes splat{0%{transform:translate(-50%,-50%) scale(0)}12%{transform:translate(-50%,-50%) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-30%) scale(1.15)}}
+.peek{position:fixed;bottom:18%;font-size:4rem;z-index:30;pointer-events:none;display:flex;align-items:center;gap:.4rem}
+.peek span{font-family:var(--hf);font-size:1.1rem;background:#fff;color:var(--ink);padding:.3rem .8rem;border-radius:16px}
+.peek.l{left:-6rem;animation:pl 3.2s ease-in-out both}.peek.r{right:-6rem;flex-direction:row-reverse;animation:pr 3.2s ease-in-out both}
+@keyframes pl{20%,80%{transform:translateX(7.5rem)}100%{transform:none}}
+@keyframes pr{20%,80%{transform:translateX(-7.5rem)}100%{transform:none}}
+.say{position:fixed;z-index:40;transform:translate(-50%,-110%);font-family:var(--hf);font-size:1.15rem;background:#fff;color:var(--ink);padding:.25rem .8rem;border-radius:14px;pointer-events:none;white-space:nowrap;animation:say 1.3s both}
+.say.troll{background:#b6f26b}.say.good{background:var(--gold)}
+@keyframes say{0%{opacity:0;transform:translate(-50%,-70%)}15%{opacity:1;transform:translate(-50%,-110%)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-170%)}}
+.banner{position:fixed;inset:0;display:grid;place-items:center;z-index:35;pointer-events:none;font-family:var(--hf);font-size:clamp(3rem,16vw,6rem);color:var(--gold);text-shadow:0 6px 0 #8a1c26;animation:ban 1.2s both}
+@keyframes ban{0%{opacity:0;transform:scale(2.5) rotate(-8deg)}25%{opacity:1;transform:scale(1) rotate(-3deg)}80%{opacity:1}100%{opacity:0;transform:scale(.8)}}
+.grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;align-content:center;max-width:470px;width:100%;margin:0 auto}
+.mound{position:relative;aspect-ratio:1;border:0;background:none;overflow:hidden;cursor:crosshair;padding:0;-webkit-tap-highlight-color:transparent}
+.who{position:absolute;left:0;right:0;bottom:12%;font-size:min(16vw,5.4rem);line-height:1;text-align:center;transform:translateY(105%);transition:transform .12s cubic-bezier(.3,1.6,.5,1)}
+.up .who{transform:none}.gold .who{filter:drop-shadow(0 0 12px gold) hue-rotate(40deg) saturate(2)}
+.hit .who{animation:sq .25s}@keyframes sq{50%{transform:scale(1.3,.45)}}
+.dirt{position:absolute;left:4%;right:4%;bottom:0;height:42%;border-radius:50% 50% 12% 12%/70% 70% 12% 12%;background:radial-gradient(circle at 50% 20%,#fff,#cfe0ff 60%,#9db8e8);box-shadow:inset 0 -6px 0 rgba(0,0,0,.12)}
+.combo{text-align:center;font-family:var(--hf);font-size:1.5rem;color:var(--gold);min-height:2rem}
+.shake{animation:shk .4s}@keyframes shk{25%{transform:translate(-10px,3px)}60%{transform:translate(8px,-4px)}}
+#caC{flex:1;width:100%;border-radius:22px;border:3px solid #fff;background:rgba(255,255,255,.12);touch-action:none;cursor:ew-resize}
+#caC.cursed{filter:hue-rotate(120deg) saturate(1.6)}
+.curse{min-height:1.8rem;text-align:center;font-family:var(--hf);color:#b6f26b;font-size:1.3rem}
+#veil{position:fixed;inset:0;z-index:50;clip-path:circle(0% at 50% 50%);transition:clip-path .75s cubic-bezier(.7,0,.3,1);pointer-events:none;background:radial-gradient(circle at 50% 35%,#d1303c,#4a0a18 85%);display:grid;place-items:center;text-align:center;padding:1rem}
+#veil.open{clip-path:circle(150% at 50% 50%);pointer-events:auto}
+.vin{max-width:520px}.vin .vs{font-family:var(--hf);font-size:1.3rem;color:#ffe9a8;margin-bottom:.6rem}
+.parade{position:absolute;bottom:6%;left:-40%;font-size:3rem;white-space:nowrap;animation:fly 7s linear infinite}
+.rank{font-family:var(--hf);font-size:clamp(2.6rem,13vw,4.2rem);line-height:1;margin:.2rem 0 .8rem;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.cards{display:grid;gap:.6rem;margin:.5rem 0 1rem;text-align:left}
+.sc{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.5);border-radius:16px;padding:.6rem .9rem;font-size:.98rem;animation:pop .5s both}
+.sc b{font-family:var(--hf);font-weight:400;font-size:1.2rem;color:var(--gold)}.sc em{float:right;font-style:normal;font-family:var(--hf);font-size:1.15rem}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}#veil{transition-duration:.01s}}
+</style>
+</head>
+<body>
+<div class="moon" aria-hidden="true"></div>
+<div class="fly" aria-hidden="true"><span>🦌🦌🛷</span></div>
+<svg class="village" viewBox="0 0 800 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+ <path d="M0 110 C120 60 260 70 380 100 S640 80 800 90 V200 H0Z" fill="#cfdcff"/>
+ <g fill="#2a2255"><rect x="90" y="90" width="50" height="38"/><path d="M82 92 L115 62 L148 92Z"/><rect x="330" y="96" width="60" height="42"/><path d="M322 98 L360 64 L398 98Z"/><rect x="600" y="88" width="46" height="36"/><path d="M592 90 L623 60 L654 90Z"/></g>
+ <g fill="#ffd166"><rect class="win" x="105" y="102" width="12" height="14"/><rect class="win" x="125" y="102" width="9" height="14"/><rect class="win" x="345" y="108" width="14" height="16"/><rect class="win" x="368" y="108" width="12" height="16"/><rect class="win" x="612" y="98" width="12" height="14"/></g>
+ <path d="M0 150 C160 118 320 130 480 148 S720 130 800 138 V200 H0Z" fill="#f4f8ff"/>
+</svg>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<main id="app">
+ <section id="intro" class="scr on"><div class="panel">
+  <div class="hero" aria-hidden="true"><span>🎅</span><span>🧝</span><span>🧌</span><span>🎁</span></div>
+  <h1>Jingle Jam</h1>
+  <p>Three mini-games and one very smug troll. Find Santa, whack the elves, catch the gifts, then collect your Santa’s Report.</p>
+  <button class="btn" id="go">Start the chaos</button>
+ </div></section>
+
+ <section id="g1" class="scr"><div class="hud"><b>Find Santa</b><span id="fsR"></span><span id="fsT"></span></div><div class="tb"><i id="fsBar"></i></div><div class="field" id="fsF"></div></section>
+ <section id="g2" class="scr"><div class="hud"><b>Whack-an-Elf</b><span id="whS">0</span><span id="whT"></span></div><div class="tb"><i id="whBar"></i></div><div class="grid" id="whG"></div><div class="combo" id="whC"></div></section>
+ <section id="g3" class="scr"><div class="hud"><b>Gift Catcher</b><span id="caS">0</span><span id="caT"></span></div><div class="tb"><i id="caBar"></i></div><div class="curse" id="caCu"></div><canvas id="caC"></canvas></section>
+
+ <section id="final" class="scr"><div class="panel">
+  <h2>Santa’s Report</h2><p id="fhello"></p>
+  <div class="rank" id="frank"></div>
+  <div class="cards" id="fcards"></div>
+  <p id="fmsg"></p><p id="fcustom"></p>
+  <button class="btn" id="fagain">Play again</button>
+ </div></section>
+</main>
+
+<div id="veil"><div class="vin"><div class="vs" id="vs"></div><h2 id="vh"></h2><p id="vb"></p><button class="btn" id="vgo"></button></div><div class="parade" aria-hidden="true">🦌🦌🦌🛷</div></div>
+
+<script>
+// Edit these to personalise the ending.
+var FRIEND="";
+var MESSAGE="Merry Christmas! Here’s to a warm, loud, snack-filled end of 2026 and a brilliant 2027.";
+
+var $=function(i){return document.getElementById(i)},R=function(a,b){return a+Math.random()*(b-a)},RI=function(a,b){return Math.floor(R(a,b+1))},PK=function(a){return a[RI(0,a.length-1)]};
+var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var TN=["Bad","Average","Good","Excellent","Amazing","Spotless"],TC=["#a3a8c4","#9ad1ff","#7dffb0","#ffd166","#ff8fd1","#ffffff"];
+var MSG=["Rough run, but even Santa gets lost sometimes. Merry Christmas anyway!","Solid effort for someone who got trolled this hard.","Nice work! The elves are filing a complaint and the troll is jealous.","Excellent! You just made the Nice List, with extra marshmallows.","Amazing! Santa is asking for your number so he can hire you.","SPOTLESS. The troll quit, the elves saluted, and Santa wants a photo with you."];
+var WQ=["Nope. That’s Gary.","Do I LOOK like Santa?","Cold. So cold. ❄️","Wrong! Hehehe…","Santa’s too smart for this crowd.","Try again, detective.","Bold choice. Wrong, but bold."],
+TQ=["Hehe, not Santa!","Gotcha! 🧌","Do you even Christmas?","Nice try, buddy."],
+TQ2=["Can’t find him? Hehe.","He’s behind you!","Santa left. Bye.","Psst, he’s in the corner. (Lie.)","Tick tock, detective."];
+function tier(v,th,perfect){var i=th.filter(function(t){return v>=t}).length;return perfect&&i===4?5:i}
+function scr(id){document.querySelectorAll(".scr").forEach(function(s){s.classList.toggle("on",s.id===id)})}
+function say(t,x,y,c){var b=document.createElement("div");b.className="say "+(c||"");b.textContent=t;b.style.left=Math.min(Math.max(x,70),innerWidth-70)+"px";b.style.top=Math.max(y,60)+"px";document.body.appendChild(b);setTimeout(function(){b.remove()},1300)}
+function banner(t){var b=document.createElement("div");b.className="banner";b.textContent=t;document.body.appendChild(b);setTimeout(function(){b.remove()},1250)}
+function shake(){var m=$("app");m.classList.remove("shake");void m.offsetWidth;m.classList.add("shake")}
+function veil(h,s,b,btn,prep,go){
+  $("vh").textContent=h;$("vs").textContent=s;$("vb").textContent=b;$("vgo").textContent=btn;$("vgo").disabled=true;
+  $("veil").classList.add("open");
+  setTimeout(function(){prep();$("vgo").disabled=false;$("vgo").focus()},800);
+  $("vgo").onclick=function(){$("veil").classList.remove("open");setTimeout(go,800)};
+}
+
+// Background: snow + confetti
+var confetti=function(){};
+(function(){
+  var c=$("snow"),x=c.getContext("2d"),W,H,F=[],C=[];
+  function size(){W=c.width=innerWidth;H=c.height=innerHeight}size();addEventListener("resize",size);
+  for(var k=0;k<110;k++)F.push({x:Math.random()*W,y:Math.random()*H,r:R(.6,3),s:R(.4,1.5),d:R(0,6)});
+  confetti=function(){if(still)return;for(var k=0;k<90;k++)C.push({x:R(0,W),y:-10,vx:R(-1.5,1.5),vy:R(1,4),a:R(0,6),col:PK(["#e63946","#ffd166","#7dffb0","#9ad1ff","#ff8fd1","#fff"])})};
+  (function f(){
+    x.clearRect(0,0,W,H);x.fillStyle="rgba(255,255,255,.85)";
+    F.forEach(function(p){if(!still){p.y+=p.s;p.d+=.015;p.x+=Math.sin(p.d)*.6}if(p.y>H+5){p.y=-5;p.x=Math.random()*W}x.beginPath();x.arc(p.x,p.y,p.r,0,6.3);x.fill()});
+    C=C.filter(function(p){p.x+=p.vx;p.y+=p.vy;p.a+=.15;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.col;x.fillRect(-4,-2,8,4);x.restore();return p.y<H+10});
+    if(!still||C.length)requestAnimationFrame(f);
+  })();
+})();
+
+var S={};
+// ---------- Game 1: Find Santa ----------
+var FR=[{n:14,s:3.1,t:[7,11],a:26},{n:22,s:2.7,t:[5,8],a:36},{n:32,s:2.3,t:[3.5,6],a:46},{n:44,s:2,t:[2.5,4.5],a:60}];
+var DEC=["🧝","🧌","⛄","🦌","🤶","🧑‍🎄","🎄","🐻‍❄️","🧙","🎁"];
+var fs,fr,frT,frS,peekT,roundOn=false;
+function fsStart(){fs={score:0,wrong:0,found:0,time:0};fr=0;scr("g1");fsRound()}
+function fsRound(){
+  var c=FR[fr],f=$("fsF"),ch=[];f.innerHTML="";roundOn=true;
+  for(var i=0;i<c.n;i++)ch.push(PK(DEC));ch.splice(RI(0,ch.length),0,"🎅");
+  ch.forEach(function(e){var b=document.createElement("button");b.className="ch";b.textContent=e;b.setAttribute("aria-label","character");
+    b.style.cssText="left:"+R(3,88)+"%;top:"+R(3,84)+"%;font-size:"+c.s+"rem;--dx:"+R(-c.a,c.a)+"px;--dy:"+R(-c.a,c.a)+"px;--t:"+R(c.t[0],c.t[1])+"s";
+    b.onclick=function(ev){fsClick(e,b,ev)};f.appendChild(b)});
+  $("fsR").textContent="Round "+(fr+1)+"/4";banner("Round "+(fr+1));
+  frS=Date.now();clearInterval(frT);frT=setInterval(fsTick,100);schedPeek();
+}
+function fsTick(){var l=Math.max(20-(Date.now()-frS)/1000,0);$("fsBar").style.width=l/20*100+"%";$("fsT").textContent=l.toFixed(1)+"s";if(l<=0)fsEnd(false)}
+function fsClick(e,b,ev){if(!roundOn)return;if(e==="🎅")return fsEnd(true,ev);fs.wrong++;b.classList.add("nope");say(e==="🧌"?PK(TQ):PK(WQ),ev.clientX,ev.clientY,"troll")}
+function fsEnd(ok,ev){
+  roundOn=false;clearInterval(frT);clearTimeout(peekT);var sec=(Date.now()-frS)/1000;
+  [].forEach.call(document.querySelectorAll("#fsF .ch"),function(b){if(b.textContent==="🎅")b.classList.add("reveal")});
+  if(ok){fs.found++;fs.time+=sec;var rs=Math.max(5,25-Math.floor(sec));fs.score+=rs;say("Ho ho ho! +"+rs,ev.clientX,ev.clientY,"good");confetti()}
+  else{fs.time+=20;say("Time’s up! He was right there.",innerWidth/2,innerHeight/2,"troll")}
+  setTimeout(function(){fr++;if(fr<4)fsRound();else fsDone()},1700);
+}
+function fsDone(){
+  fs.fin=Math.max(0,fs.score-fs.wrong*2);fs.t=tier(fs.fin,[20,40,60,80],fs.wrong===0&&fs.found===4&&fs.fin>=80);S.fs=fs;
+  veil("Whack-an-Elf","Find Santa: "+TN[fs.t]+" ("+fs.found+"/4 found)","The elves are poking out of the snow for 50 seconds. Tap them! Golden elves are worth 3, but hit a troll and you lose points.","Bring it on",function(){scr("g2")},whStart);
+}
+function schedPeek(){clearTimeout(peekT);peekT=setTimeout(function(){if(!roundOn)return;peek();schedPeek()},R(4000,7000))}
+function peek(){var l=Math.random()<.5,p=document.createElement("div");p.className="peek "+(l?"l":"r");p.innerHTML="🧌<span>"+PK(TQ2)+"</span>";document.body.appendChild(p);setTimeout(function(){p.remove()},3300);
+  if(fr>0&&Math.random()<.7){var s=document.createElement("div");s.className="splat";s.style.left=R(20,75)+"%";s.style.top=R(25,70)+"%";$("fsF").appendChild(s);setTimeout(function(){s.remove()},1800)}}
+
+// ---------- Game 2: Whack-an-Elf ----------
+var wh,whOn=false,whT0,whTm;
+function whStart(){
+  wh={hits:0,gold:0,troll:0,miss:0,streak:0,best:0,score:0};var g=$("whG");g.innerHTML="";
+  for(var i=0;i<9;i++){var m=document.createElement("button");m.className="mound";m.setAttribute("aria-label","mound");m.innerHTML='<span class="who"></span><span class="dirt"></span>';(function(m){m.onpointerdown=function(ev){whHit(m,ev)}})(m);g.appendChild(m)}
+  scr("g2");whOn=true;whT0=Date.now();upW();banner("GO!");clearInterval(whTm);whTm=setInterval(whTick,100);spawn();
+}
+function upW(){wh.score=Math.max(0,wh.hits+3*wh.gold-2*wh.troll);$("whS").textContent=wh.score;$("whC").textContent=wh.streak>2?"🔥 "+wh.streak+" streak!":""}
+function whTick(){var l=Math.max(50-(Date.now()-whT0)/1000,0);$("whBar").style.width=l/50*100+"%";$("whT").textContent=Math.ceil(l)+"s";if(l<=0)whDone()}
+function hideM(m){delete m.dataset.k;m.classList.remove("up","gold","hit")}
+function spawn(){
+  if(!whOn)return;var p=(Date.now()-whT0)/50000;
+  var free=[].filter.call(document.querySelectorAll("#whG .mound"),function(m){return !m.dataset.k});
+  if(free.length){var m=PK(free),r=Math.random(),k=r<.1&&p>.1?"g":r<.3?"t":"e";
+    m.dataset.k=k;m.querySelector(".who").textContent=k==="t"?"🧌":"🧝";m.classList.add("up");if(k==="g")m.classList.add("gold");
+    setTimeout(function(){if(m.dataset.k===k&&m.classList.contains("up"))hideM(m)},(k==="g"?850:1250)-520*p)}
+  setTimeout(spawn,880-430*p+R(-120,120));
+}
+function whHit(m,ev){
+  if(!whOn)return;var k=m.dataset.k,x=ev.clientX,y=ev.clientY;
+  if(!k||m.classList.contains("hit")){wh.miss++;wh.streak=0;upW();say("miss!",x,y);return}
+  m.classList.add("hit");setTimeout(function(){hideM(m)},230);m.dataset.k="";
+  if(k==="t"){wh.troll++;wh.streak=0;say("Ouch! Troll! −2",x,y,"troll");shake()}
+  else{if(k==="g"){wh.gold++;say("+3 GOLDEN!",x,y,"good")}else{wh.hits++;say("+1",x,y,"good")}wh.streak++;wh.best=Math.max(wh.best,wh.streak)}
+  upW();
+}
+function whDone(){
+  whOn=false;clearInterval(whTm);upW();wh.t=tier(wh.score,[15,28,40,50],wh.miss===0&&wh.troll===0&&wh.score>=50);S.wh=wh;confetti();
+  veil("Gift Catcher","Whack-an-Elf: "+TN[wh.t]+" (score "+wh.score+")","Slide your sleigh left and right (drag, or use the arrow keys). Catch gifts, dodge the coal, and beware the troll: touch him and your controls flip!","Let’s fly",function(){scr("g3")},caStart);
+}
+
+// ---------- Game 3: Gift Catcher ----------
+var ca,caRun=false,caX,caTg,caW,caH,caO,caCu,caT0,caL,caSp,caKey=0;
+function caStart(){
+  var c=$("caC");scr("g3");caW=c.width=c.clientWidth;caH=c.height=c.clientHeight;
+  ca={caught:0,gold:0,coal:0,drop:0,curse:0,streak:0,best:0,score:0};caO=[];caX=caTg=caW/2;caCu=0;caT0=caL=performance.now();caSp=0;caRun=true;banner("GO!");requestAnimationFrame(caLoop);
+}
+function caPt(e){var r=$("caC").getBoundingClientRect();return((e.clientX-r.left)/r.width)*caW}
+$("caC").onpointermove=$("caC").onpointerdown=function(e){var x=caPt(e);caTg=caCu>0?caW-x:x};
+addEventListener("keydown",function(e){if(!caRun)return;var d=e.key==="ArrowLeft"?-1:e.key==="ArrowRight"?1:0;if(d){caTg=Math.min(Math.max(caTg+d*(caCu>0?-1:1)*46,30),caW-30);e.preventDefault()}});
+function caLoop(t){
+  if(!caRun)return;var dt=Math.min(t-caL,50);caL=t;var el=(t-caT0)/1000,p=el/35,c=$("caC"),x=c.getContext("2d");
+  if(el>=35){caRun=false;return caDone()}
+  caSp-=dt;if(caSp<=0){caSp=520-230*p+R(-80,80);var r=Math.random();caO.push({x:R(30,caW-30),y:-30,v:R(.18,.27)+p*.16,t:r<.55?"🎁":r<.64?"🌟":r<.84?"🪨":"🧌"})}
+  if(caCu>0){caCu-=dt;if(caCu<=0){$("caCu").textContent="";c.classList.remove("cursed")}}
+  caX+=(caTg-caX)*.25;x.clearRect(0,0,caW,caH);x.textAlign="center";x.textBaseline="middle";
+  var rc=c.getBoundingClientRect();
+  caO=caO.filter(function(o){
+    o.y+=o.v*dt;x.font="34px serif";x.fillText(o.t,o.x,o.y);
+    if(o.y>caH-72&&o.y<caH-20&&Math.abs(o.x-caX)<42){
+      var px=rc.left+o.x*rc.width/caW,py=rc.top+o.y*rc.height/caH;
+      if(o.t==="🎁"){ca.caught++;ca.streak++;ca.best=Math.max(ca.best,ca.streak);say("+1",px,py,"good")}
+      else if(o.t==="🌟"){ca.gold++;ca.streak++;say("+3 ⭐",px,py,"good")}
+      else if(o.t==="🪨"){ca.coal++;ca.streak=0;say("Coal! −2",px,py,"troll");shake()}
+      else{ca.curse++;caCu=3000;$("caCu").textContent="🧌 CURSED! Controls flipped!";c.classList.add("cursed");say("Hehehe!",px,py,"troll")}
+      return false}
+    if(o.y>caH+20){if(o.t==="🎁"||o.t==="🌟"){ca.drop++;ca.streak=0}return false}
+    return true});
+  x.font="52px serif";x.fillText("🛷",caX,caH-34);x.font="28px serif";x.fillText("🎅",caX+2,caH-62);
+  ca.score=Math.max(0,ca.caught+3*ca.gold-2*ca.coal);
+  $("caS").textContent=ca.score;$("caBar").style.width=(100-p*100)+"%";$("caT").textContent=Math.ceil(35-el)+"s";
+  requestAnimationFrame(caLoop);
+}
+function caDone(){
+  ca.t=tier(ca.score,[12,22,32,42],ca.coal===0&&ca.drop<=1&&ca.score>=42);S.ca=ca;
+  var s=Math.round((S.fs.t+S.wh.t+ca.t)/3);
+  veil("Santa’s Report","Gift Catcher: "+TN[ca.t]+" (score "+ca.score+")","All three games are done. Time to see how you did.","Show my report",function(){final(s)},function(){confetti();setTimeout(confetti,900);setTimeout(confetti,1900)});
+}
+
+// ---------- Final ----------
+function final(i){
+  var a=S.fs,b=S.wh,c=S.ca;scr("final");
+  $("fhello").textContent=FRIEND?"Great run, "+FRIEND+"!":"Great run, legend!";
+  $("frank").textContent=TN[i];$("frank").style.color=TC[i];
+  function card(n,t,l){return'<div class="sc"><em style="color:'+TC[t]+'">'+TN[t]+'</em><b>'+n+'</b><br>'+l+'</div>'}
+  $("fcards").innerHTML=
+   card("🎅 Find Santa",a.t,"Found "+a.found+"/4 · Avg "+(a.found?(a.time/a.found).toFixed(1):"–")+"s · Wrong clicks "+a.wrong+" · Score "+a.fin)+
+   card("🧝 Whack-an-Elf",b.t,"Elves "+b.hits+" · Golden "+b.gold+" · Trolls hit "+b.troll+" · Misses "+b.miss+" · Best streak "+b.best)+
+   card("🎁 Gift Catcher",c.t,"Gifts "+c.caught+" · Stars "+c.gold+" · Coal hit "+c.coal+" · Dropped "+c.drop+" · Cursed "+c.curse+"×");
+  $("fmsg").textContent=MSG[i];$("fcustom").textContent=MESSAGE;
+}
+
+$("go").onclick=function(){veil("Find Santa","Game 1 of 3","Santa is hiding in a crowd of look-alikes. 4 rounds, 20 seconds each. Wrong clicks cost points, and a certain troll will try to mess with you.","Let’s go",function(){scr("g1")},fsStart)};
+$("fagain").onclick=function(){scr("intro")};
+</script>
+</body>
+</html>

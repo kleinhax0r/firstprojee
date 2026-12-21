@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Berserk: Trials of the Hawk</title>
+<meta name="claude:search" content="An unofficial fan-made Berserk (dark fantasy manga and anime) website with three games: a ten-question lore trivia quiz, seven riddles, and a Which Band of the Hawk member are you personality test. Dark gothic look with glowing embers, a pulsing behelit and screen shake. Similar to an anime trivia and riddle quiz site.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=Cinzel:wght@600;800&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blood:#b0121f; --glow:#ff3b30; --bone:#e9dfcf; --ash:#9a8f80; --iron:#0b0708;
+  --gothic:"UnifrakturCook","Old English Text MT",Georgia,serif; --head:"Cinzel","Trajan Pro",Georgia,serif; --body:"IM Fell English",Georgia,serif;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); color-scheme:dark;
+}
+html{height:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100%;background:radial-gradient(90% 60% at 50% 0%,#2a0508,#0b0708 70%);color:var(--bone);font-family:var(--body);font-size:1.2rem;line-height:1.55;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.09;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+body::after{content:"";position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.75))}
+#fx{position:fixed;inset:0;z-index:1;pointer-events:none}
+#flash{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0}
+#flash.ok{animation:fok .5s}#flash.bad{animation:fbad .5s}
+@keyframes fok{0%{opacity:.5;background:#ff2a1a}100%{opacity:0}}
+@keyframes fbad{0%{opacity:.7;background:#000}100%{opacity:0}}
+main{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:2rem 1.1rem 3rem;text-align:center}
+main.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translate(-10px,4px)}40%{transform:translate(9px,-5px)}60%{transform:translate(-7px,3px)}80%{transform:translate(5px,-2px)}}
+.beh{width:92px;height:auto;display:block;margin:0 auto .3rem;animation:float 5s ease-in-out infinite,throb 2.2s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+@keyframes throb{0%,100%{filter:drop-shadow(0 0 10px #b0121f)}50%{filter:drop-shadow(0 0 28px #ff3b30)}}
+h1{font-family:var(--gothic);font-size:clamp(3.2rem,16vw,5.6rem);line-height:1;margin:0;color:var(--bone);text-shadow:0 0 22px var(--glow),0 3px 0 #4a0509;letter-spacing:.02em}
+h1:hover{animation:glitch .35s steps(2) 2}
+@keyframes glitch{25%{transform:translate(3px,-2px);text-shadow:-4px 0 #0ff,4px 0 var(--glow)}75%{transform:translate(-3px,2px);text-shadow:4px 0 #0ff,-4px 0 var(--glow)}}
+.sub{font-family:var(--head);letter-spacing:.35em;font-size:.85rem;color:var(--ash);margin:.4rem 0 1.4rem;text-transform:uppercase}
+h2{font-family:var(--head);font-weight:600;font-size:clamp(1.15rem,4.6vw,1.45rem);line-height:1.3;margin:0 0 1rem;color:var(--bone)}
+p{margin:0 0 1rem}
+nav{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.3rem}
+nav button{font-family:var(--head);font-weight:600;font-size:.85rem;letter-spacing:.08em;color:var(--ash);background:transparent;border:1px solid #4a1a1f;padding:.65rem 1rem;min-height:46px;cursor:pointer;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:.2s}
+nav button:hover{color:var(--bone);border-color:var(--blood)}
+nav button[aria-selected=true]{color:#fff;background:linear-gradient(180deg,#7d0c16,#3d0509);box-shadow:0 0 18px rgba(255,59,48,.35)}
+.card{background:linear-gradient(180deg,rgba(24,8,10,.92),rgba(10,5,6,.94));box-shadow:inset 0 0 0 1px #6b1019,0 14px 50px rgba(0,0,0,.7);padding:1.6rem 1.2rem;clip-path:polygon(0 14px,14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);animation:rise .5s both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.meta{font-family:var(--head);font-size:.8rem;letter-spacing:.2em;color:var(--glow);margin-bottom:.5rem}
+.bar{height:4px;background:#2a1013;margin-bottom:1.1rem}.bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blood),var(--glow));box-shadow:0 0 10px var(--glow);transition:width .4s}
+.opts{display:grid;gap:.6rem;margin:1rem 0}
+.opt{font:inherit;color:var(--bone);text-align:left;background:rgba(255,255,255,.03);border:1px solid #4a1a1f;padding:.75rem 1rem;min-height:48px;cursor:pointer;transition:.15s}
+.opt:hover:not([disabled]){border-color:var(--glow);background:rgba(176,18,31,.18);transform:translateX(4px)}
+.opt.right{border-color:#d9c27a;background:rgba(217,194,122,.18)}
+.opt.wrong{border-color:var(--glow);background:rgba(176,18,31,.4);text-decoration:line-through}
+.opt[disabled]{cursor:default}
+.note{min-height:3rem;font-style:italic;color:#d9b98a}
+.btn{font-family:var(--head);font-weight:800;font-size:.9rem;letter-spacing:.1em;color:#fff;background:linear-gradient(180deg,#a3121e,#560710);border:1px solid #ff5a4a;padding:.8rem 1.5rem;min-height:48px;cursor:pointer;text-transform:uppercase;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);box-shadow:0 0 18px rgba(255,59,48,.3)}
+.btn:hover{filter:brightness(1.25)}
+.btn.ghost{background:transparent;color:var(--ash);border-color:#4a1a1f;box-shadow:none}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+input{font:inherit;font-size:1.2rem;width:100%;margin:.2rem 0 1rem;padding:.8rem 1rem;color:var(--bone);background:rgba(255,255,255,.05);border:1px solid #6b1019;text-align:center;min-height:48px}
+input:focus{outline:none;border-color:var(--glow);box-shadow:0 0 0 3px rgba(255,59,48,.25)}
+.row{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
+.fb{min-height:1.8rem;margin:.9rem 0 0;font-style:italic}.fb.hint{color:#d9b98a}.fb.bad{color:#ff7b70}.fb.ok{color:#d9c27a}
+.rank{font-family:var(--gothic);font-size:clamp(2rem,9vw,3rem);color:var(--glow);text-shadow:0 0 18px rgba(255,59,48,.6);margin:.3rem 0}
+.big{font-family:var(--head);font-size:2.6rem;color:var(--bone)}
+.hid{display:none}
+footer{margin-top:2rem;font-size:.85rem;color:#6e6458}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="flash" aria-hidden="true"></div>
+<main id="app">
+  <svg class="beh" viewBox="0 0 120 160" aria-hidden="true">
+    <defs><radialGradient id="bg" cx="40%" cy="32%"><stop offset="0" stop-color="#ff6a58"/><stop offset=".5" stop-color="#8b0d18"/><stop offset="1" stop-color="#1b0306"/></radialGradient></defs>
+    <ellipse cx="60" cy="80" rx="44" ry="62" fill="url(#bg)" stroke="#2a0509" stroke-width="3"/>
+    <path d="M60 36 C46 60 46 102 60 126 C74 102 74 60 60 36Z" fill="#12020a" opacity=".88"/>
+    <ellipse cx="60" cy="64" rx="8" ry="4" fill="#ffb7a4"/><ellipse cx="60" cy="100" rx="10" ry="3" fill="#0a0105"/>
+  </svg>
+  <h1>Berserk</h1>
+  <div class="sub">Trials of the Hawk</div>
+
+  <nav role="tablist" aria-label="Choose a trial">
+    <button role="tab" aria-selected="true" data-v="trivia">⚔ Lore Trivia</button>
+    <button role="tab" aria-selected="false" data-v="riddles">☠ Riddles</button>
+    <button role="tab" aria-selected="false" data-v="which">🦅 Which Hawk?</button>
+  </nav>
+
+  <section id="v-trivia">
+    <div id="trivia" class="card"></div>
+    <div id="trivia-res" class="card hid"><div class="meta">YOUR RANK</div><div class="rank" id="trank"></div><div class="big" id="tscore"></div><p id="tmsg"></p><button class="btn" id="tagain">Fight again</button></div>
+  </section>
+
+  <section id="v-riddles" class="hid">
+    <div id="riddle" class="card">
+      <div class="meta" id="rmeta"></div><div class="bar"><b id="rbar"></b></div>
+      <h2 id="rq"></h2>
+      <input id="ra" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer">
+      <div class="row"><button class="btn" id="rgo">Strike</button><button class="btn ghost" id="rhint">Hint</button><button class="btn ghost" id="rskip">Skip</button></div>
+      <p class="fb" id="rfb" aria-live="polite"></p>
+    </div>
+    <div id="riddle-res" class="card hid"><div class="meta">YOUR RANK</div><div class="rank" id="rrank"></div><div class="big" id="rscore"></div><p id="rmsg"></p><button class="btn" id="ragain">Again</button></div>
+  </section>
+
+  <section id="v-which" class="hid">
+    <div id="which" class="card"></div>
+    <div id="which-res" class="card hid"><div class="meta">YOU ARE</div><div class="rank" id="wname"></div><p id="wdesc"></p><button class="btn" id="wagain">Retake</button></div>
+  </section>
+
+  <footer>Unofficial fan project. Berserk © Kentaro Miura and its rightful owners.</footer>
+</main>
+
+<script>
+var $=function(id){return document.getElementById(id)};
+var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+var T=[
+ {q:"What is the name of Guts’s enormous sword?",o:["Excalibur","Dragonslayer","Zweihander","Moonlight Edge"],a:1,n:"It is more slab of iron than sword."},
+ {q:"Who leads the Band of the Hawk?",o:["Guts","Zodd","Griffith","Judeau"],a:2,n:"His charisma turns mercenaries into an army."},
+ {q:"Which small creature travels with Guts as a companion?",o:["Ariel","Puck","Pippin","Sprite"],a:1,n:"An elf, and the comic relief of the story."},
+ {q:"Who is Griffith’s trusted female commander in the Band of the Hawk?",o:["Casca","Farnese","Schierke","Rickert"],a:0,n:"She is fiercely loyal to Griffith."},
+ {q:"What egg-shaped artifact can summon the God Hand?",o:["Moonstone","Phoenix Seed","Soul Gem","Behelit"],a:3,n:"It awakens when its owner is lost in despair."},
+ {q:"What is the name of the cursed mark on Guts’s neck?",o:["Mark of Dawn","Brand of Sacrifice","Seal of Midland","Hawk’s Sigil"],a:1,n:"It draws spirits to him, and they come at night."},
+ {q:"What is the name of the night when Griffith makes his terrible choice?",o:["The Golden Age","The Hundred-Year War","The Eclipse","The Falling Star"],a:2,n:"The sun is swallowed, and everything changes."},
+ {q:"Which mysterious armoured figure rides a skeletal horse and opposes the God Hand?",o:["Zodd","Skull Knight","Wyald","Void"],a:1,n:"He appears when you least expect him and says little."},
+ {q:"Which kingdom does the Band of the Hawk fight for?",o:["Chuder","Tudor","Midland","Kushan"],a:2,n:"Its long war with Chuder is where the Hawks make a name."},
+ {q:"Who created the Berserk manga?",o:["Akira Toriyama","Hajime Isayama","Eiichiro Oda","Kentaro Miura"],a:3,n:"He began it in 1989 and kept going for over three decades."}
+];
+var R=[
+ {q:"I’m forged but never born, sharp but never smile. Lose me in battle and a warrior is just a man. What am I?",a:["sword","asword","blade","ablade"],h:"Guts carries a very big one."},
+ {q:"I swallow the sun at noon and turn the day to night. Armies tremble beneath me. What am I?",a:["eclipse","aneclipse","theeclipse"],h:"It is a night nobody in the story forgets."},
+ {q:"I’m shaped like an egg yet I’ll never hatch. I glow when a desperate wish calls. What am I?",a:["behelit","abehelit","thebehelit"],h:"Griffith carries a crimson one."},
+ {q:"The darker the night, the brighter I seem. I rise from fires, and I die before I touch the ground. What am I?",a:["ember","embers","spark","sparks","anember","aspark"],h:"Look at the screen right now."},
+ {q:"The Skull Knight rides in and says nothing. What breaks the moment you say my name?",a:["silence","thesilence"],h:"I’m the opposite of a scream."},
+ {q:"I follow Guts into every battle, yet no blade has ever wounded me. I vanish when the light is gone. What am I?",a:["shadow","hisshadow","ashadow","theshadow"],h:"Stand in the sun and look down."},
+ {q:"The more I’m struck, the stronger the iron becomes. Every swordsmith needs me. What am I?",a:["anvil","ananvil","theanvil"],h:"Blacksmiths hammer on me all day."}
+];
+var W=[
+ {q:"The battle is lost and you’re alone. You…",o:[["Keep swinging until I drop","g"],["Plan the comeback and rally everyone","f"],["Stand guard over whoever is left","c"],["Scout the field for a way out","j"]]},
+ {q:"What matters most to you?",o:[["Strength","g"],["Ambition","f"],["Loyalty","c"],["Calm","j"]]},
+ {q:"Pick your weapon.",o:[["A slab of iron too big for anyone else","g"],["A fine, elegant sword","f"],["A trusty blade I know by heart","c"],["Throwing knives","j"]]},
+ {q:"Your friends would call you…",o:[["Stubborn","g"],["Magnetic","f"],["Dependable","c"],["Steady","j"]]},
+ {q:"Free evening at camp. You…",o:[["Sharpen my blade alone","g"],["Draw up plans for the future","f"],["Check in on everyone","c"],["Play dice and crack quiet jokes","j"]]}
+];
+var RES={
+ g:["Guts","Relentless and stubborn, you keep going when everyone else would stop. You’d rather prove it with a sword than say it with words, and the people who earn your trust keep it for life."],
+ f:["Griffith","Charismatic and driven, you have a vision and people want to follow it. You think years ahead and you know how to make others believe, so just remember to listen to your friends too."],
+ c:["Casca","Loyal and fierce, you’re the one holding the line when it matters. You protect your people first, and your courage shows in what you do rather than what you say."],
+ j:["Judeau","Calm, observant and quick, you notice what everyone else misses. You’re the steady friend who keeps the mood alive, and your aim is always true."]
+};
+
+// Effects: flash, shake, embers
+function fx(k,e){
+  if(still)return;
+  var f=$("flash");f.className="";void f.offsetWidth;f.className=k;
+  if(k==="bad"){var m=$("app");m.classList.remove("shake");void m.offsetWidth;m.classList.add("shake")}
+  else if(e)burst(e.clientX,e.clientY);
+}
+var burst=function(){};
+(function(){
+  var c=$("fx"),x=c.getContext("2d"),W,H,E=[],B=[];
+  function size(){W=c.width=innerWidth;H=c.height=innerHeight}size();addEventListener("resize",size);
+  function mk(y){return{x:Math.random()*W,y:y===undefined?Math.random()*H:y,r:Math.random()*2.2+.5,s:Math.random()*.9+.3,d:Math.random()*6,hue:Math.random()*25+5}}
+  for(var k=0;k<70;k++)E.push(mk());
+  burst=function(px,py){for(var k=0;k<26;k++){var a=Math.random()*6.283,v=Math.random()*3+1;B.push({x:px||W/2,y:py||H/2,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,l:50})}};
+  function frame(){
+    x.clearRect(0,0,W,H);
+    E.forEach(function(e){
+      if(!still){e.y-=e.s;e.d+=.02;e.x+=Math.sin(e.d)*.5}
+      if(e.y<-5){Object.assign(e,mk(H+5))}
+      x.fillStyle="hsla("+e.hue+",100%,55%,"+(.35+.4*Math.sin(e.d*3))+")";x.shadowColor="#ff3b30";x.shadowBlur=8;
+      x.beginPath();x.arc(e.x,e.y,e.r,0,6.3);x.fill();
+    });
+    x.shadowBlur=0;
+    B=B.filter(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.08;p.l--;x.fillStyle="rgba(255,"+(120+p.l*2)+",60,"+p.l/50+")";x.beginPath();x.arc(p.x,p.y,2,0,6.3);x.fill();return p.l>0});
+    if(!still)requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+// Reusable multiple-choice engine
+function mcq(id,data,graded,end){
+  var el=$(id),i=0,s=0,tally={},lock=false;
+  el.innerHTML='<div class="meta"></div><div class="bar"><b></b></div><h2></h2><div class="opts"></div><p class="note"></p><button class="btn hid">Next</button>';
+  var meta=el.querySelector(".meta"),bar=el.querySelector("b"),h=el.querySelector("h2"),ob=el.querySelector(".opts"),nt=el.querySelector(".note"),nx=el.querySelector(".btn");
+  function render(){
+    lock=false;var c=data[i];
+    meta.textContent=(graded?"QUESTION ":"")+(i+1)+" / "+data.length;
+    bar.style.width=(i/data.length*100)+"%";h.textContent=c.q;ob.innerHTML="";nt.textContent="";nx.classList.add("hid");
+    c.o.forEach(function(o,k){var b=document.createElement("button");b.className="opt";b.textContent=graded?o:o[0];b.onclick=function(e){pick(k,b,e)};ob.appendChild(b)});
+  }
+  function pick(k,b,e){
+    if(lock)return;lock=true;var c=data[i],bs=ob.children;
+    if(graded){
+      for(var j=0;j<bs.length;j++)bs[j].disabled=true;bs[c.a].classList.add("right");
+      if(k===c.a){s++;fx("ok",e);nt.textContent="Struck true. "+c.n}else{bs[k].classList.add("wrong");fx("bad");nt.textContent="You falter. "+c.n}
+      nx.textContent=i===data.length-1?"Face your fate":"Next";nx.classList.remove("hid");nx.focus();
+    }else{var key=c.o[k][1];tally[key]=(tally[key]||0)+1;b.classList.add("right");fx("ok",e);setTimeout(adv,450)}
+  }
+  function adv(){i++;if(i>=data.length)end(graded?s:tally);else render()}
+  nx.onclick=adv;render();
+  return{restart:function(){i=0;s=0;tally={};render()}};
+}
+
+// Trivia
+var tq=mcq("trivia",T,true,function(s){
+  $("trivia").classList.add("hid");$("trivia-res").classList.remove("hid");
+  $("tscore").textContent=s+" / "+T.length;
+  $("trank").textContent=s===10?"Black Swordsman":s>=8?"Hawk Captain":s>=5?"Hawk Soldier":"Fresh Recruit";
+  $("tmsg").textContent=s===10?"Flawless. Even the Skull Knight nods.":s>=8?"You know this world well.":s>=5?"A decent showing. The story has more to teach you.":"The battlefield is unforgiving. Go again.";
+});
+$("tagain").onclick=function(){$("trivia-res").classList.add("hid");$("trivia").classList.remove("hid");tq.restart()};
+
+// Which Hawk
+var wq=mcq("which",W,false,function(t){
+  var best="g";["g","f","c","j"].forEach(function(k){if((t[k]||0)>(t[best]||0))best=k});
+  $("which").classList.add("hid");$("which-res").classList.remove("hid");
+  $("wname").textContent=RES[best][0];$("wdesc").textContent=RES[best][1];
+});
+$("wagain").onclick=function(){$("which-res").classList.add("hid");$("which").classList.remove("hid");wq.restart()};
+
+// Riddles
+var ri=0,rs=0,rh=0;
+function norm(s){return s.toLowerCase().replace(/[^a-z0-9]/g,"")}
+function rload(){
+  $("rmeta").textContent="RIDDLE "+(ri+1)+" / "+R.length;$("rbar").style.width=(ri/R.length*100)+"%";
+  $("rq").textContent=R[ri].q;$("ra").value="";$("rfb").textContent="";$("rfb").className="fb";$("ra").focus();
+}
+function rnext(){ri++;if(ri>=R.length)rend();else rload()}
+function rgo(e){
+  var v=norm($("ra").value);if(!v)return;
+  if(R[ri].a.indexOf(v)>-1){rs++;fx("ok",e);$("rfb").textContent="Struck true.";$("rfb").className="fb ok";setTimeout(rnext,700)}
+  else{fx("bad");$("rfb").textContent="Wrong. The dark does not answer.";$("rfb").className="fb bad"}
+}
+function rend(){
+  $("riddle").classList.add("hid");$("riddle-res").classList.remove("hid");
+  $("rscore").textContent=rs+" / "+R.length;
+  $("rrank").textContent=rs===R.length?"Seer of the Eclipse":rs>=5?"Cunning Mind":rs>=3?"Apprentice":"Lost in the Mist";
+  $("rmsg").textContent="Hints used: "+rh;
+}
+$("rgo").onclick=rgo;$("ra").onkeydown=function(e){if(e.key==="Enter")rgo(e)};
+$("rhint").onclick=function(){rh++;$("rfb").textContent="Hint: "+R[ri].h;$("rfb").className="fb hint"};
+$("rskip").onclick=rnext;
+$("ragain").onclick=function(){ri=0;rs=0;rh=0;$("riddle-res").classList.add("hid");$("riddle").classList.remove("hid");rload()};
+rload();
+
+// Tabs
+document.querySelectorAll("nav button").forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll("nav button").forEach(function(o){o.setAttribute("aria-selected",o===b)});
+    ["trivia","riddles","which"].forEach(function(v){$("v-"+v).classList.toggle("hid",v!==b.dataset.v)});
+  };
+});
+</script>
+</body>
+</html>

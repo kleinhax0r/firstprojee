@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Ravenclaw Christmas Quiz</title>
+<meta name="claude:search" content="A Christmas-themed Harry Potter trivia quiz made as a Secret Santa gift for a Ravenclaw fan. Ten multiple-choice questions about the books and films, with snowfall, a blue and bronze palette and a final festive message. Similar to a wizarding trivia quiz or an online advent card.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Cinzel:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0b1433; --deep:#14224f; --bronze:#c58b3c; --gold:#e9c27a; --frost:#eef3ff; --holly:#b8283a; --pine:#2f7a52;
+  --serif:"Cormorant Garamond",Georgia,serif; --display:"Cinzel","Trajan Pro",Georgia,serif;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:dark;
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100%;background:radial-gradient(120% 80% at 50% 0%,var(--deep),var(--night) 70%);color:var(--frost);font-family:var(--serif);font-size:1.25rem;line-height:1.55}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.15;margin:0 0 .75rem;color:var(--gold);letter-spacing:.02em}
+h1{font-size:clamp(2rem,8vw,3.2rem)}
+h2{font-size:clamp(1.3rem,5vw,1.7rem);font-weight:600;color:var(--frost)}
+p{margin:0 0 1rem}
+.lights{display:flex;justify-content:space-between;margin:0 -.25rem 1.5rem;border-top:2px solid #3a4a7a;padding-top:0}
+.lights i{width:14px;height:20px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;margin-top:-1px;box-shadow:0 0 14px currentColor;background:currentColor}
+.lights i:nth-child(4n+1){color:var(--holly)}.lights i:nth-child(4n+2){color:var(--gold)}.lights i:nth-child(4n+3){color:var(--pine)}.lights i:nth-child(4n){color:#5e8bff}
+@media(prefers-reduced-motion:no-preference){.lights i{animation:glow 2.6s ease-in-out infinite}.lights i:nth-child(odd){animation-delay:1.3s}}
+@keyframes glow{50%{opacity:.45}}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(233,194,122,.45);border-radius:14px;padding:1.5rem 1.25rem}
+.btn{font-family:var(--display);font-weight:600;font-size:1rem;letter-spacing:.04em;color:var(--night);background:linear-gradient(180deg,var(--gold),var(--bronze));border:0;border-radius:999px;padding:.85rem 1.6rem;cursor:pointer;min-height:48px}
+.btn:hover{filter:brightness(1.08)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.seal{display:block;margin:0 auto 1.25rem;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e04a5b,var(--holly) 60%,#7d1625);display:grid;place-items:center;font-size:2.6rem;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.center{text-align:center}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:1.25rem}
+.bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--bronze),var(--gold));transition:width .4s}
+.opts{display:grid;gap:.65rem;margin:1.1rem 0}
+.opt{font:inherit;text-align:left;color:var(--frost);background:rgba(11,20,51,.7);border:1px solid #4a5d94;border-radius:10px;padding:.8rem 1rem;cursor:pointer;min-height:48px}
+.opt:hover:not([disabled]){border-color:var(--gold)}
+.opt.right{border-color:#5fd08f;background:rgba(47,122,82,.45)}
+.opt.wrong{border-color:#ff6f80;background:rgba(184,40,58,.4)}
+.opt[disabled]{cursor:default}
+.note{min-height:3.2rem;font-style:italic;color:var(--gold)}
+.meta{font-family:var(--display);font-size:.9rem;color:#a9b8e6;margin-bottom:.5rem}
+.score{font-family:var(--display);font-size:3rem;color:var(--gold);margin:.25rem 0}
+.hidden{display:none}
+.sig{margin-top:1.5rem;color:#a9b8e6;font-size:1.1rem}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.7rem 1.25rem;background:rgba(11,20,51,.88);backdrop-filter:blur(8px);border-bottom:1px solid rgba(233,194,122,.35)}
+.top .brand{font-family:var(--display);font-weight:800;color:var(--gold);text-decoration:none;font-size:1rem}
+.top nav{display:flex;gap:1.1rem}
+.top nav a{color:var(--frost);text-decoration:none;font-size:1.05rem}
+.top nav a:hover{color:var(--gold)}
+#about{margin-top:3rem}
+.tiles{display:grid;gap:.9rem}
+.tile{border-left:3px solid var(--bronze);padding:.2rem 0 .2rem 1rem}
+.tile h3{font-family:var(--display);font-size:1.05rem;color:var(--gold);margin:0 0 .2rem}
+.tile p{margin:0;color:#c9d4f5}
+footer{position:relative;z-index:1;text-align:center;padding:1.5rem 1.25rem 2.5rem;color:#a9b8e6;border-top:1px solid rgba(233,194,122,.25)}
+#quizzone{scroll-margin-top:4rem}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<header class="top"><a class="brand" href="#quizzone">🦅 The Ravenclaw Yuletide</a><nav><a href="#quizzone">The quiz</a><a href="#about">About</a></nav></header>
+<main>
+  <div id="quizzone" class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+  <section id="start" class="card center">
+    <div class="seal" aria-hidden="true">🦅</div>
+    <h1>A Christmas owl has arrived for you</h1>
+    <p>Ten questions from the books and films, set by your Secret Santa. Ravenclaws should find them easy. Prove it.</p>
+    <button class="btn" id="go">Break the seal</button>
+  </section>
+
+  <section id="quiz" class="card hidden" aria-live="polite">
+    <div class="bar"><b id="prog"></b></div>
+    <div class="meta" id="count"></div>
+    <h2 id="q"></h2>
+    <div class="opts" id="opts"></div>
+    <p class="note" id="note"></p>
+    <button class="btn hidden" id="next">Next question</button>
+  </section>
+
+  <section id="end" class="card center hidden">
+    <div class="meta">Your final score</div>
+    <div class="score" id="score"></div>
+    <h2 id="verdict"></h2>
+    <p id="msg"></p>
+    <p class="sig" id="sig"></p>
+    <button class="btn" id="again">Play again</button>
+  </section>
+<section id="about">
+    <h2>What’s inside</h2>
+    <div class="tiles">
+      <div class="tile"><h3>10 questions</h3><p>A mix of book and film trivia, with a fun fact after every answer.</p></div>
+      <div class="tile"><h3>Ravenclaw-tested</h3><p>Expect Charms, riddles, ghosts and one very famous diadem.</p></div>
+      <div class="tile"><h3>A gift at the end</h3><p>Finish the quiz to read a message from your Secret Santa.</p></div>
+    </div>
+  </section>
+</main>
+<footer>Made with 🎄 and a lot of patience by your Secret Santa. Happy Christmas.</footer>
+
+<script>
+// Edit these two lines to personalise the ending.
+var FRIEND = "";
+var MESSAGE = "Merry Christmas! Wherever your gift is hiding, I hope it is as good as a warm Butterbeer on a snowy night.";
+
+var Q = [
+ {q:"What anonymous Christmas gift does Harry receive in his first year at Hogwarts?",
+  o:["An Invisibility Cloak","The Marauder’s Map","A Firebolt broomstick","A Sneakoscope"],a:0,
+  n:"It was left for him with a note saying it had belonged to his father."},
+ {q:"What does the Mirror of Erised show the person looking into it?",
+  o:["Their future","Their deepest desire","Their worst fear","Their family tree"],a:1,
+  n:"Harry saw his family. Ron saw himself as Head Boy and Quidditch captain."},
+ {q:"What kind of Christmas present does Mrs Weasley send her children every year?",
+  o:["A box of Chocolate Frogs","A book of spells","A hand-knitted jumper","A pair of dragon-hide gloves"],a:2,
+  n:"Ron’s were usually maroon, and he was usually unimpressed."},
+ {q:"Who is the ghost of Ravenclaw Tower?",
+  o:["The Bloody Baron","The Fat Friar","Nearly Headless Nick","The Grey Lady"],a:3,
+  n:"She is Helena Ravenclaw, daughter of the house’s founder."},
+ {q:"How do you get into the Ravenclaw common room?",
+  o:["Say the password","Answer a riddle at the door","Tickle a painting","Wait for another student"],a:1,
+  n:"The eagle-shaped knocker asks a question, and logic beats a password."},
+ {q:"At which Hogwarts year does the Yule Ball take place?",
+  o:["Third year","Fourth year","Fifth year","Sixth year"],a:1,
+  n:"It was part of the Triwizard Tournament in Goblet of Fire."},
+ {q:"What did Rowena Ravenclaw’s lost diadem turn out to be?",
+  o:["A Time-Turner","A Portkey","A Horcrux","A Deathly Hallow"],a:2,
+  n:"Voldemort hid a piece of his soul in it, inside the Room of Requirement."},
+ {q:"Which spell conjures a Patronus?",
+  o:["Expelliarmus","Riddikulus","Expecto Patronum","Lumos Maxima"],a:2,
+  n:"It needs a single happy memory, and it keeps Dementors away."},
+ {q:"Who is the Head of Ravenclaw house?",
+  o:["Professor Sprout","Professor Flitwick","Professor McGonagall","Professor Snape"],a:1,
+  n:"Filius Flitwick teaches Charms and was once a dueling champion."},
+ {q:"What form does Luna Lovegood’s Patronus take?",
+  o:["An otter","A doe","A Jack Russell terrier","A hare"],a:3,
+  n:"Luna is a Ravenclaw through and through, and her Patronus is just as dreamy."}
+];
+var i=0, pts=0, locked=false;
+var $=function(id){return document.getElementById(id)};
+function show(id){["start","quiz","end"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)})}
+function render(){
+  var c=Q[i]; locked=false;
+  $("count").textContent="Question "+(i+1)+" of "+Q.length;
+  $("prog").style.width=(i/Q.length*100)+"%";
+  $("q").textContent=c.q; $("note").textContent=""; $("next").classList.add("hidden");
+  var box=$("opts"); box.innerHTML="";
+  c.o.forEach(function(t,k){
+    var b=document.createElement("button"); b.className="opt"; b.textContent=t;
+    b.onclick=function(){pick(k)}; box.appendChild(b);
+  });
+}
+function pick(k){
+  if(locked)return; locked=true;
+  var c=Q[i], bs=document.querySelectorAll(".opt");
+  bs.forEach(function(b,j){b.disabled=true; if(j===c.a)b.classList.add("right")});
+  if(k===c.a){pts++; $("note").textContent="Correct. "+c.n}
+  else{bs[k].classList.add("wrong"); $("note").textContent="Not quite. "+c.n}
+  var n=$("next"); n.textContent=(i===Q.length-1)?"See my score":"Next question"; n.classList.remove("hidden"); n.focus();
+}
+function finish(){
+  show("end");
+  $("score").textContent=pts+" / "+Q.length;
+  var v=pts===Q.length?"Perfect. Rowena would be proud.":pts>=8?"A worthy Ravenclaw.":pts>=5?"Not bad. Time for a library visit.":"Even Ravenclaws need a re-read. Start with the books.";
+  $("verdict").textContent=v;
+  $("msg").textContent=MESSAGE;
+  $("sig").textContent=(FRIEND?"For "+FRIEND+", ":"")+"from your Secret Santa 🎄";
+}
+$("go").onclick=function(){i=0;pts=0;show("quiz");render()};
+$("next").onclick=function(){i++; if(i>=Q.length)finish(); else render()};
+$("again").onclick=function(){show("start")};
+
+// Gentle snowfall
+(function(){
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var c=$("snow"),x=c.getContext("2d"),f=[],W,H;
+  function size(){W=c.width=innerWidth;H=c.height=innerHeight}
+  size(); addEventListener("resize",size);
+  for(var k=0;k<70;k++)f.push({x:Math.random()*2000,y:Math.random()*1200,r:Math.random()*2.2+.6,s:Math.random()*.7+.3,d:Math.random()*6});
+  (function tick(){
+    x.clearRect(0,0,W,H); x.fillStyle="rgba(238,243,255,.8)";
+    f.forEach(function(p){
+      p.y+=p.s; p.d+=.01; p.x+=Math.sin(p.d)*.4;
+      if(p.y>H){p.y=-5;p.x=Math.random()*W}
+      x.beginPath(); x.arc(p.x%W,p.y,p.r,0,6.3); x.fill();
+    });
+    requestAnimationFrame(tick);
+  })();
+})();
+</script>
+</body>
+</html>

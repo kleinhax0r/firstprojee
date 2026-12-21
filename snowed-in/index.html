@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Snowed In: A Christmas Escape</title>
+<meta name="claude:search" content="An animated Christmas and end-of-year escape-room website. The player is snowed in a cabin under the northern lights and solves ten riddles, ciphers and logic puzzles to light every ornament on a glowing tree, then fireworks celebrate the escape. Similar to an online advent puzzle or holiday escape game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#e8394d; --gold:#ffd27a; --snow:#f2f8ff;
+  --display:"Mountains of Christmas","Trebuchet MS",Georgia,cursive; --body:"Quicksand","Segoe UI",system-ui,sans-serif;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); color-scheme:dark;
+}
+html{height:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100%;background:linear-gradient(180deg,#040b17,#0a2130 55%,#123a3c);color:var(--snow);font-family:var(--body);font-size:1.1rem;line-height:1.55;overflow-x:hidden}
+.aurora{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.aurora i{position:absolute;width:70vmax;height:40vmax;border-radius:50%;filter:blur(70px);opacity:.38;mix-blend-mode:screen}
+.aurora i:nth-child(1){background:#16e0a0;top:-15vmax;left:-20vmax;animation:d1 18s ease-in-out infinite alternate}
+.aurora i:nth-child(2){background:#3b7bff;top:-10vmax;right:-25vmax;animation:d2 22s ease-in-out infinite alternate}
+.aurora i:nth-child(3){background:#c04bff;top:5vmax;left:10vmax;opacity:.2;animation:d1 26s ease-in-out infinite alternate-reverse}
+@keyframes d1{to{transform:translate(18vmax,6vmax) rotate(12deg) scale(1.15)}}
+@keyframes d2{to{transform:translate(-20vmax,8vmax) rotate(-10deg) scale(1.2)}}
+.glow{position:fixed;bottom:-12vh;left:50%;width:90vw;height:34vh;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(255,140,60,.38),transparent 65%);animation:flick 3s ease-in-out infinite;z-index:0;pointer-events:none}
+@keyframes flick{50%{opacity:.55}}
+#fx{position:fixed;inset:0;z-index:1;pointer-events:none}
+.hills{position:fixed;left:0;bottom:0;width:100%;height:17vh;z-index:1;pointer-events:none}
+.wire{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:3;display:flex;justify-content:space-around;border-top:2px solid #2a3b2f;pointer-events:none}
+.wire i{width:12px;height:18px;margin-top:-1px;border-radius:50% 50% 50% 50%/35% 35% 65% 65%;background:var(--c);box-shadow:0 0 14px var(--c);animation:tw 2s ease-in-out var(--d) infinite}
+@keyframes tw{50%{opacity:.3;transform:scale(.85)}}
+main{position:relative;z-index:2;max-width:600px;margin:0 auto;padding:2.8rem 1.25rem 22vh;text-align:center}
+h1,h2{font-family:var(--display);font-weight:700;margin:0 0 .5rem;line-height:1.1;color:var(--gold);text-shadow:0 0 18px rgba(255,210,122,.35)}
+h1{font-size:clamp(2.4rem,10vw,3.6rem)} h2{font-size:clamp(1.7rem,7vw,2.3rem)}
+p{margin:0 0 1rem}
+#tree{width:min(220px,55vw);height:auto;display:block;margin:0 auto .2rem;overflow:visible;animation:sway 6s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(1.2deg)}}
+#tree .t{fill:#1c6b47;stroke:#2c9a68;stroke-width:1.5}
+#tree .orn{fill:#26384a;stroke:#3d5368;stroke-width:1;transform-box:fill-box;transform-origin:center}
+#tree .orn.lit{fill:var(--c);stroke:#fff;filter:drop-shadow(0 0 7px var(--c));animation:pop .7s,pulse 2.4s ease-in-out .7s infinite}
+#tree #star{fill:#4a5668;transform-box:fill-box;transform-origin:center}
+#tree #star.lit{fill:#ffe38a;filter:drop-shadow(0 0 12px #ffd27a);animation:pop .8s,pulse 1.6s ease-in-out .8s infinite}
+@keyframes pop{0%{transform:scale(0)}60%{transform:scale(1.7)}100%{transform:scale(1)}}
+@keyframes pulse{50%{filter:drop-shadow(0 0 14px var(--c,#ffd27a)) brightness(1.3)}}
+.count{font-weight:700;color:#a9c6d8;font-size:.95rem;margin-bottom:1.1rem}
+.card{background:rgba(6,16,28,.68);border:1px solid rgba(255,255,255,.2);border-radius:22px;padding:1.6rem 1.25rem;backdrop-filter:blur(6px);box-shadow:0 12px 44px rgba(0,0,0,.45);animation:rise .6s both}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+.btn{font-family:var(--body);font-weight:700;font-size:1rem;color:#fff;background:linear-gradient(180deg,var(--red),#b81d33);border:0;border-radius:999px;padding:.8rem 1.6rem;min-height:48px;cursor:pointer;box-shadow:0 4px 18px rgba(232,57,77,.45);transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--gold);border:1.5px solid var(--gold);box-shadow:none}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.step{font-weight:700;letter-spacing:.14em;font-size:.8rem;color:#8fd6c0;margin-bottom:.3rem}
+#text{min-height:5.5rem}
+input{font:inherit;font-size:1.15rem;width:100%;margin:.2rem 0 .9rem;padding:.8rem 1rem;border-radius:12px;border:1.5px solid #4d7288;background:rgba(255,255,255,.07);color:var(--snow);text-align:center;min-height:48px}
+input:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px rgba(255,210,122,.25)}
+.row{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap}
+.fb{min-height:1.8rem;margin:.9rem 0 0;font-weight:600}
+.fb.ok{color:#7dffb0}.fb.bad{color:#ff8a98}.fb.hint{color:#ffd9a0}
+.hidden{display:none}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.gift{margin:1rem 0;padding:.9rem;border:2px dashed var(--gold);border-radius:14px;color:var(--gold)}
+small{color:#a9c6d8}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="glow" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<svg class="hills" viewBox="0 0 800 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 C120 20 240 20 360 60 S600 90 800 40 V140 H0Z" fill="#0c2430"/><path d="M0 100 C160 60 300 70 440 95 S700 70 800 90 V140 H0Z" fill="#071822"/></svg>
+<div class="wire" id="wire" aria-hidden="true"></div>
+
+<main>
+  <svg id="tree" viewBox="0 0 200 232" role="img" aria-label="A Christmas tree that lights up as you solve riddles">
+    <polygon class="t" points="100,30 150,95 50,95"/>
+    <polygon class="t" points="100,62 165,145 35,145"/>
+    <polygon class="t" points="100,100 180,198 20,198"/>
+    <rect x="88" y="198" width="24" height="26" fill="#6b4226"/>
+    <polygon id="star" points="100,8 103.5,17.1 113.3,17.7 105.7,23.9 108.2,33.3 100,28 91.8,33.3 94.3,23.9 86.7,17.7 96.5,17.1"/>
+    <g id="orns"></g>
+  </svg>
+  <p class="count" id="count"></p>
+
+  <section id="intro" class="card">
+    <h1>Snowed In</h1>
+    <p>A blizzard has sealed the cabin door, and the only way out is to light every ornament on the tree. Each one needs a riddle solved. Ten riddles, and some of them are properly nasty.</p>
+    <button class="btn" id="start">Enter the cabin</button>
+  </section>
+
+  <section id="game" class="card hidden">
+    <div class="step" id="step"></div>
+    <h2 id="title"></h2>
+    <p id="text"></p>
+    <input id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer">
+    <div class="row">
+      <button class="btn" id="check">Light it up</button>
+      <button class="btn ghost" id="hint">Hint</button>
+    </div>
+    <p class="fb" id="fb" aria-live="polite"></p>
+  </section>
+
+  <section id="end" class="card hidden">
+    <h1>The door swings open</h1>
+    <p id="hello"></p>
+    <p id="msg"></p>
+    <div class="gift hidden" id="gift"></div>
+    <p><small id="stats"></small></p>
+    <button class="btn ghost" id="again">Play again</button>
+  </section>
+</main>
+
+<script>
+// Edit these to personalise the ending. Leave GIFT empty to hide the gift box.
+var FRIEND = "";
+var MESSAGE = "Merry Christmas! Ten riddles, one blizzard, and you beat them all. Here’s to a great end of 2026 and an even better 2027.";
+var GIFT = "";
+
+var P = [
+ {t:"The Quiet Visitors",q:"We fall in silence, no two of us are alike, and we vanish the moment you hold us close. What are we?",
+  a:["snowflake","snowflakes","asnowflake"],h:"Look out of the window."},
+ {t:"The Glowing Wire",q:"I’m strung but never played, I blink but have no eyes, and I wrap the tree like a scarf. What am I?",
+  a:["lights","fairylights","christmaslights","stringlights","christmaslight","fairylight"],h:"Plug me in and the whole room glows."},
+ {t:"The Quiet Flame",q:"I’m tall when I’m young and short when I’m old. I give light, and I’m afraid of the wind. What am I?",
+  a:["candle","acandle","candles"],h:"I drip wax."},
+ {t:"Fresh Snow",q:"In fresh snow, the more of me you take, the more you leave behind. What am I?",
+  a:["footsteps","footprints","steps","footprint","footstep","tracks"],h:"Look behind you after a walk."},
+ {t:"Midnight Chime",q:"I ring without hands and hang without a coat. When the year turns at midnight, the whole town hears me. What am I?",
+  a:["bell","bells","abell","churchbell"],h:"Jingle."},
+ {t:"The Calendar Code",q:"J, F, M, A, M, J, J, A, S, O, N, ... Which letter comes next?",
+  a:["d","theletterd","letterd"],h:"These letters are not random. Think of the year."},
+ {t:"The Cipher Card",q:"A card was tucked inside the stocking. It reads: NFSSZ DISJTUNBT. Every letter has been shifted. What does it say?",
+  a:["merrychristmas"],h:"Each letter has moved one step forward in the alphabet. Move each one back by one."},
+ {t:"Santa’s Sacks",q:"Santa has three sacks labelled Toys, Socks and Mixed, but every label is wrong. You pull a sock out of the sack labelled Mixed. What is really inside the sack labelled Toys?",
+  a:["mixed","mixedsack","themixed"],h:"If the Mixed label is wrong and you found a sock, that sack is all socks. Now work out the other two."},
+ {t:"The Great Promise",q:"I’m always coming, yet I never arrive. On New Year’s Eve, everybody makes big promises about me. What am I?",
+  a:["tomorrow","tomorow"],h:"It is never today."},
+ {t:"The Twelve Days",q:"In the carol, a true love gives gifts for twelve days, repeating every earlier gift each day: day 1 gives 1 gift, day 2 gives 3, day 3 gives 6, and so on. How many gifts in total across all twelve days?",
+  a:["364"],h:"Each day adds one more than the last: 1, 3, 6, 10, 15... Add up all twelve days."}
+];
+var OP=[[100,58],[86,88],[114,88],[70,124],[100,120],[130,124],[62,170],[90,166],[116,168],[142,170]];
+var OC=["#ff4d5e","#ffd27a","#5ec8ff","#ff8fd1","#7dffb0","#ff9a3c","#b79cff","#ff4d5e","#ffd27a","#5ec8ff"];
+var n=0,hints=0,tries=0,t0=0,busy=false,tw=null,fwt=null;
+var $=function(id){return document.getElementById(id)};
+var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var NS="http://www.w3.org/2000/svg", orns=[];
+
+OP.forEach(function(p,k){var c=document.createElementNS(NS,"circle");c.setAttribute("cx",p[0]);c.setAttribute("cy",p[1]);c.setAttribute("r",6.5);c.setAttribute("class","orn");c.style.setProperty("--c",OC[k]);$("orns").appendChild(c);orns.push(c)});
+for(var k=0;k<22;k++){var b=document.createElement("i");b.style.setProperty("--c",["#ff4d5e","#ffd27a","#5ec8ff","#7dffb0"][k%4]);b.style.setProperty("--d",(Math.random()*2).toFixed(2)+"s");$("wire").appendChild(b)}
+
+function norm(s){return s.toLowerCase().replace(/[^a-z0-9]/g,"")}
+function show(id){["intro","game","end"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)})}
+function count(){$("count").textContent=n+" of "+P.length+" ornaments lit"}
+function type(el,txt){clearInterval(tw);if(still){el.textContent=txt;return}el.textContent="";var i=0;tw=setInterval(function(){el.textContent=txt.slice(0,++i);if(i>=txt.length)clearInterval(tw)},11)}
+function load(){
+  var p=P[n]; busy=false; count();
+  $("step").textContent="RIDDLE "+(n+1)+" OF "+P.length;
+  $("title").textContent=p.t; type($("text"),p.q);
+  $("ans").value=""; $("fb").textContent=""; $("fb").className="fb"; $("ans").focus();
+}
+function check(){
+  if(busy)return;
+  var v=norm($("ans").value); if(!v)return;
+  var fb=$("fb");
+  if(P[n].a.indexOf(v)>-1){
+    busy=true; clearInterval(tw); $("text").textContent=P[n].q;
+    var o=orns[n]; o.classList.add("lit"); var r=o.getBoundingClientRect();
+    burst(r.left+r.width/2,r.top+r.height/2,36,[OC[n],"#fff","#ffd27a"],3);
+    n++; count();
+    fb.textContent=["Nice!","Click!","Sharp!","Got it!","Brilliant!"][n%5]; fb.className="fb ok";
+    if(n>=P.length){$("star").classList.add("lit");startFireworks();setTimeout(win,1600)}
+    else setTimeout(load,1000);
+  }else{
+    tries++; fb.textContent="Not quite. The ornament stays dark."; fb.className="fb bad";
+    var c=$("game"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake");
+  }
+}
+function win(){
+  show("end");
+  var s=Math.round((Date.now()-t0)/1000);
+  $("hello").textContent=FRIEND?"Well done, "+FRIEND+".":"Well done, escape artist.";
+  $("msg").textContent=MESSAGE;
+  if(GIFT){$("gift").textContent="🎁 "+GIFT;$("gift").classList.remove("hidden")}
+  $("stats").textContent="Time: "+Math.floor(s/60)+"m "+("0"+s%60).slice(-2)+"s · Hints: "+hints+" · Wrong tries: "+tries;
+}
+$("start").onclick=function(){t0=Date.now();show("game");load()};
+$("check").onclick=check;
+$("ans").onkeydown=function(e){if(e.key==="Enter")check()};
+$("hint").onclick=function(){hints++;$("fb").textContent="Hint: "+P[n].h;$("fb").className="fb hint"};
+$("again").onclick=function(){
+  clearInterval(fwt);n=0;hints=0;tries=0;
+  orns.forEach(function(o){o.classList.remove("lit")});$("star").classList.remove("lit");
+  count();show("intro");
+};
+
+// Snow, sparkles and fireworks share one canvas
+var PT=[], burst=function(){}, startFireworks=function(){};
+(function(){
+  var c=$("fx"),x=c.getContext("2d"),W,H,F=[];
+  function size(){W=c.width=innerWidth;H=c.height=innerHeight}
+  size(); addEventListener("resize",size);
+  for(var k=0;k<100;k++)F.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.4+.6,s:Math.random()*.9+.35,d:Math.random()*6});
+  burst=function(px,py,cnt,cols,sp){
+    if(still)return;
+    for(var k=0;k<cnt;k++){var a=Math.random()*6.283,v=(Math.random()*.8+.3)*sp;
+      PT.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:70,c:cols[k%cols.length]})}
+  };
+  startFireworks=function(){
+    clearInterval(fwt);
+    var go=function(){var cols=[["#ff4d5e","#ffd27a"],["#5ec8ff","#fff"],["#7dffb0","#ffd27a"],["#ff8fd1","#fff"]][Math.floor(Math.random()*4)];
+      burst(W*(.12+Math.random()*.76),H*(.08+Math.random()*.4),70,cols,5)};
+    go(); fwt=setInterval(go,650);
+  };
+  function frame(){
+    x.clearRect(0,0,W,H);
+    x.fillStyle="rgba(242,248,255,.85)";
+    F.forEach(function(f){
+      if(!still){f.y+=f.s;f.d+=.012;f.x+=Math.sin(f.d)*.5+.15}
+      if(f.y>H+5){f.y=-5;f.x=Math.random()*W} if(f.x>W+5)f.x=-5;
+      x.beginPath();x.arc(f.x,f.y,f.r,0,6.3);x.fill();
+    });
+    PT=PT.filter(function(p){
+      p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.vx*=.985;p.l--;
+      x.globalAlpha=Math.max(p.l/70,0);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.2,0,6.3);x.fill();
+      return p.l>0;
+    });
+    x.globalAlpha=1;
+    if(!still)requestAnimationFrame(frame);
+  }
+  frame();
+})();
+count();
+</script>
+</body>
+</html>
