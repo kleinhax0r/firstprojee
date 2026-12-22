@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barricades &amp; Pure Reason</title>
+  <!-- Load Tailwind CSS for responsive utility layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load refined editorial & UI fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <style>
+    /* Custom design tokens inspired by Lebanese Christmas sweets */
+    :root {
+      --cream: #faf4ea;
+      --powder: #fffdf9;
+      --cinnamon: #8c4a2f;
+      --cinnamon-deep: #5e2f1d;
+      --pistachio: #4f6f42;
+      --pistachio-soft: #e6efe1;
+      --rosewater: #c46e78;
+      --rosewater-soft: #f9eaec;
+      --turmeric: #d49b27;
+      --ink: #2b211a;
+      --ink-muted: #6b584b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background-color: var(--cream);
+      overflow-x: hidden;
+    }
+
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Cozy, low-contrast illustrated Lebanese Christmas snacks SVG background */
+    .lebanese-snacks-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-color: #f6ede0;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(196, 110, 120, 0.14), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(79, 111, 66, 0.12), transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(212, 155, 39, 0.13), transparent 48%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Cg fill='none' stroke='%238c4a2f' stroke-opacity='0.14' stroke-width='1.5'%3E%3C!-- Ma'amoul with wooden mold ridges --%3E%3Cg transform='translate(52 54)'%3E%3Ccircle cx='0' cy='0' r='24' fill='%23e8cfa8' fill-opacity='0.45'/%3E%3Ccircle cx='0' cy='0' r='17' stroke-dasharray='3 3'/%3E%3Cpath d='M-20 -6 L20 -6 M-23 0 L23 0 M-20 6 L20 6 M-14 -14 L14 -14 M-14 14 L14 14' stroke-opacity='0.22'/%3E%3Ccircle cx='0' cy='0' r='3' fill='%23c46e78' fill-opacity='0.25' stroke='none'/%3E%3C/g%3E%3C!-- Crescent Ghraybeh cookie with pistachio --%3E%3Cg transform='translate(168 48) rotate(-18)'%3E%3Cpath d='M-22 -4 C-14 20, 14 20, 22 -4 C12 8, -12 8, -22 -4 Z' fill='%23fff8ee' fill-opacity='0.75'/%3E%3Cellipse cx='0' cy='8' rx='4' ry='2.5' fill='%234f6f42' fill-opacity='0.35' stroke='none'/%3E%3C/g%3E%3C!-- Sesame Ka'ak ring --%3E%3Cg transform='translate(268 78)'%3E%3Ccircle cx='0' cy='0' r='22' stroke='%23d49b27' stroke-width='8' stroke-opacity='0.24'/%3E%3Ccircle cx='0' cy='0' r='26' stroke-opacity='0.16'/%3E%3Ccircle cx='0' cy='0' r='18' stroke-opacity='0.16'/%3E%3Ccircle cx='-16' cy='-14' r='1.5' fill='%238c4a2f' fill-opacity='0.35' stroke='none'/%3E%3Ccircle cx='0' cy='-22' r='1.5' fill='%238c4a2f' fill-opacity='0.35' stroke='none'/%3E%3Ccircle cx='18' cy='-12' r='1.5' fill='%238c4a2f' fill-opacity='0.35' stroke='none'/%3E%3Ccircle cx='21' cy='6' r='1.5' fill='%238c4a2f' fill-opacity='0.35' stroke='none'/%3E%3Ccircle cx='-20' cy='9' r='1.5' fill='%238c4a2f' fill-opacity='0.35' stroke='none'/%3E%3Ccircle cx='2' cy='22' r='1.5' fill='%238c4a2f' fill-opacity='0.35' stroke='none'/%3E%3C/g%3E%3C!-- Golden Sfouf diamond with pine nut --%3E%3Cg transform='translate(72 178) rotate(12)'%3E%3Cpolygon points='0,-24 24,0 0,24 -24,0' fill='%23e7b849' fill-opacity='0.28'/%3E%3Cellipse cx='0' cy='0' rx='3.5' ry='8' fill='%23fff8ee' fill-opacity='0.85' stroke='%238c4a2f' stroke-opacity='0.2'/%3E%3C/g%3E%3C!-- Bowl of Spiced Meghli with walnuts & almonds --%3E%3Cg transform='translate(206 186)'%3E%3Cellipse cx='0' cy='2' rx='28' ry='10' fill='%238c4a2f' fill-opacity='0.22'/%3E%3Cpath d='M-28 2 C-26 26, 26 26, 28 2' fill='%23fffdf9' fill-opacity='0.6'/%3E%3Cellipse cx='-8' cy='1' rx='4.5' ry='2.5' fill='%23f6ede0' fill-opacity='0.8' stroke='none'/%3E%3Cellipse cx='8' cy='2' rx='4' ry='2.5' fill='%234f6f42' fill-opacity='0.38' stroke='none'/%3E%3Ccircle cx='0' cy='-1' r='2.5' fill='%23c46e78' fill-opacity='0.32' stroke='none'/%3E%3Cpath d='M-14 -14 Q-18 -20 -12 -24 M0 -16 Q4 -22 -2 -26 M12 -14 Q16 -20 10 -24' stroke-opacity='0.14'/%3E%3C/g%3E%3C!-- Subtle festive star anise & cinnamon sticks --%3E%3Cg transform='translate(148 278)'%3E%3Cpath d='M-14 0 L14 0 M0 -14 L0 14 M-10 -10 L10 10 M-10 10 L10 -10' stroke='%238c4a2f' stroke-opacity='0.22' stroke-width='2.5' stroke-linecap='round'/%3E%3Ccircle cx='0' cy='0' r='3' fill='%238c4a2f' fill-opacity='0.25' stroke='none'/%3E%3C/g%3E%3Cg transform='translate(46 276) rotate(-25)'%3E%3Crect x='-18' y='-4' width='36' height='8' rx='4' fill='%238c4a2f' fill-opacity='0.18'/%3E%3C/g%3E%3Cg transform='translate(268 268)'%3E%3Ccircle cx='0' cy='0' r='20' fill='%23e8cfa8' fill-opacity='0.4'/%3E%3Cpath d='M-12 -12 L12 12 M12 -12 L-12 12 M0 -17 L0 17 M-17 0 L17 0' stroke-opacity='0.18'/%3E%3C/g%3E%3C!-- Subtle powdered sugar & rosewater petals --%3E%3Ccircle cx='120' cy='112' r='3' fill='%23c46e78' fill-opacity='0.18' stroke='none'/%3E%3Ccircle cx='236' cy='128' r='2.5' fill='%234f6f42' fill-opacity='0.2' stroke='none'/%3E%3Ccircle cx='132' cy='228' r='2' fill='%238c4a2f' fill-opacity='0.16' stroke='none'/%3E%3Ccircle cx='294' cy='198' r='3' fill='%23c46e78' fill-opacity='0.15' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: auto, auto, auto, 320px 320px;
+    }
+
+    /* Soft frosted-glass card surface for high readability */
+    .glass-card {
+      background: rgba(255, 253, 249, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(140, 74, 47, 0.16);
+      box-shadow:
+        0 18px 42px -18px rgba(94, 47, 29, 0.18),
+        0 2px 8px rgba(94, 47, 29, 0.06);
+    }
+
+    .glass-pill {
+      background: rgba(255, 253, 249, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(140, 74, 47, 0.18);
+    }
+
+    /* Choice buttons */
+    .choice-btn {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+    .choice-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px -10px rgba(94, 47, 29, 0.25);
+    }
+    .choice-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    /* Animations */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-enter {
+      animation: fadeSlideUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes subtlePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .animate-badge {
+      animation: subtlePulse 2.4s ease-in-out infinite;
+    }
+
+    /* Key cap badge */
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.5rem;
+      height: 1.5rem;
+      padding: 0 0.375rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border-radius: 0.375rem;
+      background: rgba(140, 74, 47, 0.08);
+      border: 1px solid rgba(140, 74, 47, 0.2);
+      color: var(--cinnamon-deep);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen antialiased">
+  <!-- Background layer -->
+  <div class="lebanese-snacks-bg" aria-hidden="true"></div>
+
+  <!-- Top Header -->
+  <header class="w-full max-w-4xl mx-auto px-4 pt-4 sm:pt-6 pb-2 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl flex items-center justify-center shadow-sm"
+           style="background: linear-gradient(135deg, #8c4a2f, #b5653d); color: #fffdf9;">
+        <!-- Stylized Ma'amoul / Star icon -->
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" stroke-opacity="0.65"/>
+        </svg>
+      </div>
+      <div>
+        <div class="font-serif-display font-bold text-base sm:text-lg leading-tight text-[#5e2f1d]">
+          Barricades &amp; Pure Reason
+        </div>
+        <div class="text-[11px] sm:text-xs italic text-[#6b584b] leading-tight">
+          ...or Critique of Pure Decision
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- Live Score Pills (hidden on intro) -->
+      <div id="header-scores" class="hidden items-center gap-2">
+        <div class="glass-pill rounded-full px-3 py-1 text-xs font-semibold text-[#5e2f1d] flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[#4f6f42]"></span>
+          <span id="score-main-label">Main:</span>
+          <span id="header-main-score" class="tabular-nums font-bold">0</span>
+        </div>
+        <div id="header-bonus-pill" class="hidden glass-pill rounded-full px-3 py-1 text-xs font-semibold text-[#5e2f1d] items-center gap-1.5 border-[#c46e78]/40">
+          <span class="w-2 h-2 rounded-full bg-[#c46e78]"></span>
+          <span>Bonus:</span>
+          <span id="header-bonus-score" class="tabular-nums font-bold">0</span>
+        </div>
+      </div>
+
+      <!-- Sound Toggle (OFF by default) -->
+      <button id="sound-toggle" type="button"
+        class="glass-pill rounded-full px-3 py-1.5 text-xs font-semibold text-[#5e2f1d] flex items-center gap-1.5 hover:bg-white/90 transition cursor-pointer"
+        aria-pressed="false" title="Toggle Web Audio sound effects">
+        <span id="sound-icon" aria-hidden="true">🔇</span>
+        <span id="sound-label" class="hidden sm:inline">Sound Off</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-4 sm:py-6 flex flex-col justify-center">
+
+    <!-- 1. INTRO SCREEN -->
+    <section id="screen-intro" class="glass-card rounded-3xl p-6 sm:p-10 text-center animate-enter">
+      <div class="inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-semibold mb-4"
+           style="background: #f9eaec; color: #8f3c47; border: 1px solid rgba(196,110,120,0.3);">
+        <span>🎄</span>
+        <span>Lebanese Christmas Treats Edition</span>
+      </div>
+
+      <h1 class="font-serif-display text-3xl sm:text-5xl font-bold text-[#3f2014] tracking-tight mb-2">
+        Barricades &amp; Pure Reason
+      </h1>
+      <p class="font-serif-display italic text-base sm:text-xl text-[#8c4a2f] mb-6">
+        ...or Critique of Pure Decision
+      </p>
+
+      <p class="text-sm sm:text-base text-[#5a473b] max-w-xl mx-auto leading-relaxed mb-7">
+        Grab a plate of <em>ma'amoul</em>, <em>ghraybeh</em>, and spiced <em>meghli</em>.
+        You have <strong>20 famous quotes</strong> split evenly between Victor Hugo’s
+        <strong>Les Misérables</strong> and Immanuel Kant’s <strong>Critique of Pure Reason</strong>.
+        After the main round, unlock the <strong>5-question Bonus Roshan Round</strong> of easy Dota 2 mini-games.
+      </p>
+
+      <!-- Rule cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left mb-8">
+        <div class="rounded-2xl p-3.5 bg-white/65 border border-[#8c4a2f]/15">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#8c4a2f] mb-1">Scoring</div>
+          <div class="text-sm text-[#3f2014] font-semibold">100 pts per quote</div>
+          <div class="text-xs text-[#6b584b]">2,000 max in Main Round</div>
+        </div>
+        <div class="rounded-2xl p-3.5 bg-white/65 border border-[#4f6f42]/20">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#4f6f42] mb-1">Hint Tax</div>
+          <div class="text-sm text-[#3f2014] font-semibold">-50 pts if revealed</div>
+          <div class="text-xs text-[#6b584b]">Right with hint = 50 pts</div>
+        </div>
+        <div class="rounded-2xl p-3.5 bg-white/65 border border-[#c46e78]/25">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#8f3c47] mb-1">Bonus Round</div>
+          <div class="text-sm text-[#3f2014] font-semibold">5 Dota 2 Mini-Games</div>
+          <div class="text-xs text-[#6b584b]">Separate 500-pt badge</div>
+        </div>
+      </div>
+
+      <button id="btn-start" type="button"
+        class="w-full sm:w-auto px-10 py-3.5 rounded-2xl text-white font-semibold text-base shadow-lg cursor-pointer transition hover:brightness-110 active:scale-[0.99]"
+        style="background: linear-gradient(135deg, #8c4a2f, #6e361f);">
+        Start the Quiz (20 Quotes)
+      </button>
+
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-3 text-xs text-[#6b584b]">
+        <span><span class="kbd">1</span> Les Misérables</span>
+        <span><span class="kbd">2</span> Pure Reason</span>
+        <span><span class="kbd">H</span> Hint</span>
+        <span><span class="kbd">Enter</span> Next</span>
+      </div>
+    </section>
+
+    <!-- 2. MAIN ROUND QUIZ SCREEN -->
+    <section id="screen-main" class="hidden glass-card rounded-3xl p-5 sm:p-8">
+      <!-- Progress header -->
+      <div class="flex items-center justify-between gap-3 mb-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-[#8c4a2f]">
+          Main Round • Quotes
+        </span>
+        <span id="main-progress-text" class="text-xs font-semibold text-[#5a473b] tabular-nums">
+          Question 1 of 20
+        </span>
+      </div>
+      <div class="w-full h-2 rounded-full bg-[#8c4a2f]/12 overflow-hidden mb-6">
+        <div id="main-progress-bar" class="h-full rounded-full transition-all duration-300"
+             style="width: 5%; background: linear-gradient(90deg, #8c4a2f, #d49b27);"></div>
+      </div>
+
+      <!-- Quote Box -->
+      <div class="rounded-2xl p-5 sm:p-7 mb-5 bg-white/75 border border-[#8c4a2f]/15 shadow-inner relative">
+        <span class="font-serif-display text-5xl leading-none text-[#8c4a2f]/20 absolute top-2 left-3 select-none" aria-hidden="true">“</span>
+        <blockquote id="main-quote-text"
+          class="font-serif-display text-lg sm:text-2xl text-[#2b211a] leading-relaxed text-center relative z-10 px-2 sm:px-4">
+        </blockquote>
+      </div>
+
+      <!-- Hint Area -->
+      <div class="mb-5 flex flex-col items-center">
+        <button id="main-hint-btn" type="button"
+          class="rounded-full px-4 py-1.5 text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 border"
+          style="background: #f9eaec; color: #8f3c47; border-color: rgba(196,110,120,0.35);">
+          <span>💡</span>
+          <span>Reveal Hint (-50 pts)</span>
+          <span class="kbd ml-1">H</span>
+        </button>
+        <div id="main-hint-box" class="hidden mt-3 w-full rounded-xl p-3.5 text-xs sm:text-sm text-[#4a372a] bg-[#fff8ee] border border-[#d49b27]/35 text-center">
+          <span class="font-bold text-[#8c4a2f]">Hint:</span>
+          <span id="main-hint-text"></span>
+        </div>
+      </div>
+
+      <!-- Binary Choice Buttons -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
+        <button id="btn-choice-hugo" data-choice="hugo" type="button"
+          class="choice-btn rounded-2xl p-4 sm:p-5 text-left border-2 border-[#8c4a2f]/25 bg-white/85 cursor-pointer flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-[#8c4a2f]">Victor Hugo</div>
+            <div class="font-serif-display text-lg sm:text-xl font-bold text-[#2b211a]">Les Misérables</div>
+          </div>
+          <span class="kbd">1</span>
+        </button>
+
+        <button id="btn-choice-kant" data-choice="kant" type="button"
+          class="choice-btn rounded-2xl p-4 sm:p-5 text-left border-2 border-[#4f6f42]/25 bg-white/85 cursor-pointer flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-[#4f6f42]">Immanuel Kant</div>
+            <div class="font-serif-display text-lg sm:text-xl font-bold text-[#2b211a]">Critique of Pure Reason</div>
+          </div>
+          <span class="kbd">2</span>
+        </button>
+      </div>
+
+      <!-- Post-Answer Context Drawer ("The Receipt") -->
+      <div id="main-receipt" class="hidden rounded-2xl p-4 sm:p-5 border animate-enter">
+        <div class="flex items-start justify-between gap-3 mb-2">
+          <div class="flex items-center gap-2">
+            <span id="main-receipt-icon" class="text-lg"></span>
+            <span id="main-receipt-title" class="font-bold text-sm sm:text-base"></span>
+          </div>
+          <span id="main-receipt-pts" class="text-xs font-bold px-2.5 py-1 rounded-full tabular-nums"></span>
+        </div>
+        <p id="main-receipt-body" class="text-xs sm:text-sm text-[#3f2e24] leading-relaxed mb-4"></p>
+        <button id="main-next-btn" type="button"
+          class="w-full sm:w-auto px-6 py-2.5 rounded-xl text-white font-semibold text-sm cursor-pointer transition hover:brightness-110"
+          style="background: linear-gradient(135deg, #4f6f42, #3a5430);">
+          Next Quote <span class="ml-1 opacity-80 text-xs">(Enter)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. BONUS INTRO TRANSITION SCREEN -->
+    <section id="screen-bonus-intro" class="hidden glass-card rounded-3xl p-6 sm:p-10 text-center animate-enter">
+      <div class="inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-bold uppercase tracking-wider mb-4 animate-badge"
+           style="background: #e6efe1; color: #3a5430; border: 1px solid rgba(79,111,66,0.35);">
+        <span>🛡️</span>
+        <span>Main Round Complete!</span>
+      </div>
+
+      <h2 class="font-serif-display text-3xl sm:text-4xl font-bold text-[#3f2014] mb-2">
+        Bonus Roshan / Afterparty Round
+      </h2>
+      <p class="text-sm sm:text-base text-[#5a473b] max-w-lg mx-auto mb-6">
+        You scored <strong id="transition-main-score" class="text-[#8c4a2f]">0 / 2000</strong> on the quotes!
+        Now trade your philosophy book for a TP scroll: <strong>5 easy Dota 2 guessing mini-games</strong>
+        for a separate <strong>500-point bonus badge</strong>.
+      </p>
+
+      <div class="rounded-2xl p-4 bg-white/65 border border-[#8c4a2f]/15 max-w-md mx-auto mb-7 text-xs sm:text-sm text-[#5a473b]">
+        Same hint tax applies (<strong class="text-[#8f3c47]">-50 pts</strong> per hint).
+        Ready to claim the Aegis?
+      </div>
+
+      <button id="btn-start-bonus" type="button"
+        class="w-full sm:w-auto px-9 py-3.5 rounded-2xl text-white font-semibold text-base shadow-lg cursor-pointer transition hover:brightness-110"
+        style="background: linear-gradient(135deg, #b84b4b, #7f2b2b);">
+        Enter Bonus Roshan Round (5 Mini-Games)
+      </button>
+    </section>
+
+    <!-- 4. BONUS DOTA 2 ROUND SCREEN -->
+    <section id="screen-bonus" class="hidden glass-card rounded-3xl p-5 sm:p-8">
+      <div class="flex items-center justify-between gap-3 mb-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-[#8f3c47]">
+          Bonus Roshan Round • Dota 2
+        </span>
+        <span id="bonus-progress-text" class="text-xs font-semibold text-[#5a473b] tabular-nums">
+          Mini-Game 1 of 5
+        </span>
+      </div>
+      <div class="w-full h-2 rounded-full bg-[#c46e78]/15 overflow-hidden mb-5">
+        <div id="bonus-progress-bar" class="h-full rounded-full transition-all duration-300"
+             style="width: 20%; background: linear-gradient(90deg, #b84b4b, #d49b27);"></div>
+      </div>
+
+      <!-- Mini-Game Type Badge -->
+      <div class="text-center mb-2">
+        <span id="bonus-type-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#f9eaec] text-[#8f3c47] border border-[#c46e78]/30"></span>
+      </div>
+
+      <!-- Prompt & Optional SVG/Visual -->
+      <div class="rounded-2xl p-5 sm:p-6 mb-5 bg-white/80 border border-[#8c4a2f]/15 text-center">
+        <div id="bonus-visual" class="flex items-center justify-center mb-3 empty:hidden"></div>
+        <h3 id="bonus-question-text" class="font-serif-display text-lg sm:text-2xl text-[#2b211a] leading-snug"></h3>
+      </div>
+
+      <!-- Bonus Hint -->
+      <div class="mb-5 flex flex-col items-center">
+        <button id="bonus-hint-btn" type="button"
+          class="rounded-full px-4 py-1.5 text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 border"
+          style="background: #f9eaec; color: #8f3c47; border-color: rgba(196,110,120,0.35);">
+          <span>💡</span>
+          <span>Reveal Hint (-50 pts)</span>
+          <span class="kbd ml-1">H</span>
+        </button>
+        <div id="bonus-hint-box" class="hidden mt-3 w-full rounded-xl p-3.5 text-xs sm:text-sm text-[#4a372a] bg-[#fff8ee] border border-[#d49b27]/35 text-center">
+          <span class="font-bold text-[#8c4a2f]">Hint:</span>
+          <span id="bonus-hint-text"></span>
+        </div>
+      </div>
+
+      <!-- 4 Multiple Choice Buttons -->
+      <div id="bonus-choices" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5"></div>
+
+      <!-- Bonus Receipt -->
+      <div id="bonus-receipt" class="hidden rounded-2xl p-4 sm:p-5 border animate-enter">
+        <div class="flex items-start justify-between gap-3 mb-2">
+          <div class="flex items-center gap-2">
+            <span id="bonus-receipt-icon" class="text-lg"></span>
+            <span id="bonus-receipt-title" class="font-bold text-sm sm:text-base"></span>
+          </div>
+          <span id="bonus-receipt-pts" class="text-xs font-bold px-2.5 py-1 rounded-full tabular-nums"></span>
+        </div>
+        <p id="bonus-receipt-body" class="text-xs sm:text-sm text-[#3f2e24] leading-relaxed mb-4"></p>
+        <button id="bonus-next-btn" type="button"
+          class="w-full sm:w-auto px-6 py-2.5 rounded-xl text-white font-semibold text-sm cursor-pointer transition hover:brightness-110"
+          style="background: linear-gradient(135deg, #4f6f42, #3a5430);">
+          Next Mini-Game <span class="ml-1 opacity-80 text-xs">(Enter)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 5. SCREENSHOT-READY END SCREEN (NO SHARE BUTTON) -->
+    <section id="screen-end" class="hidden animate-enter">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 text-center border-2 border-[#8c4a2f]/25 max-w-xl mx-auto">
+        <div class="text-xs font-bold uppercase tracking-[0.2em] text-[#8c4a2f] mb-1">
+          Barricades &amp; Pure Reason
+        </div>
+        <div class="text-[11px] italic text-[#6b584b] mb-5">
+          Lebanese Christmas Edition • Official Scorecard
+        </div>
+
+        <!-- Rank Badge -->
+        <div class="rounded-2xl p-5 mb-6"
+             style="background: linear-gradient(135deg, rgba(140,74,47,0.1), rgba(212,155,39,0.14)); border: 1px solid rgba(140,74,47,0.2);">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[#6b584b] mb-1">Your Fused Rank</div>
+          <div id="end-rank-title" class="font-serif-display text-2xl sm:text-3xl font-bold text-[#3f2014] mb-1"></div>
+          <div id="end-rank-desc" class="text-xs sm:text-sm text-[#5a473b]"></div>
+        </div>
+
+        <!-- Final Combined Score -->
+        <div class="mb-6">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[#6b584b]">Final Combined Score</div>
+          <div class="font-serif-display text-5xl sm:text-6xl font-bold text-[#5e2f1d] tabular-nums my-1">
+            <span id="end-total-score">0</span><span class="text-2xl text-[#8c4a2f]/60"> / 2500</span>
+          </div>
+        </div>
+
+        <!-- Breakdown Grid -->
+        <div class="grid grid-cols-3 gap-3 mb-7">
+          <div class="rounded-2xl p-3 bg-white/80 border border-[#8c4a2f]/15">
+            <div class="text-[11px] font-bold uppercase tracking-wide text-[#8c4a2f] mb-1">Quotes</div>
+            <div id="end-main-score" class="text-lg font-bold text-[#2b211a] tabular-nums">0</div>
+            <div id="end-main-acc" class="text-[11px] text-[#6b584b]">0/20 right</div>
+          </div>
+          <div class="rounded-2xl p-3 bg-white/80 border border-[#c46e78]/25">
+            <div class="text-[11px] font-bold uppercase tracking-wide text-[#8f3c47] mb-1">Dota 2</div>
+            <div id="end-bonus-score" class="text-lg font-bold text-[#2b211a] tabular-nums">0</div>
+            <div id="end-bonus-acc" class="text-[11px] text-[#6b584b]">0/5 right</div>
+          </div>
+          <div class="rounded-2xl p-3 bg-white/80 border border-[#4f6f42]/20">
+            <div class="text-[11px] font-bold uppercase tracking-wide text-[#4f6f42] mb-1">Hints</div>
+            <div id="end-hints-used" class="text-lg font-bold text-[#2b211a] tabular-nums">0</div>
+            <div id="end-hint-tax" class="text-[11px] text-[#6b584b]">-0 pts tax</div>
+          </div>
+        </div>
+
+        <button id="btn-play-again" type="button"
+          class="w-full sm:w-auto px-9 py-3 rounded-2xl text-white font-semibold text-sm sm:text-base shadow-md cursor-pointer transition hover:brightness-110"
+          style="background: linear-gradient(135deg, #8c4a2f, #6e361f);">
+          Play Again
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="w-full max-w-3xl mx-auto px-4 pb-5 pt-2 text-center text-[11px] text-[#6b584b]">
+    Baked with virtual <em>ma'amoul</em>, <em>ghraybeh</em>, <em>ka'ak</em>, <em>sfouf</em> &amp; <em>meghli</em>.
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. WEB AUDIO API SOUND SYNTHESIZER (No external audio files)
+    // =========================================================================
+    const SoundFX = (() => {
+      let enabled = false;
+      let ctx = null;
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume();
+        }
+      }
+
+      function playTone(freq, duration, type = 'sine', volume = 0.08, delay = 0) {
+        if (!enabled) return;
+        ensureCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle() {
+          enabled = !enabled;
+          if (enabled) {
+            ensureCtx();
+            this.click();
+          }
+          return enabled;
+        },
+        click() {
+          playTone(520, 0.07, 'triangle', 0.06);
+        },
+        hint() {
+          playTone(620, 0.11, 'sine', 0.06, 0);
+          playTone(780, 0.16, 'sine', 0.05, 0.07);
+        },
+        correct() {
+          playTone(523.25, 0.16, 'triangle', 0.08, 0);     // C5
+          playTone(659.25, 0.16, 'triangle', 0.08, 0.08);  // E5
+          playTone(783.99, 0.28, 'sine', 0.09, 0.16);      // G5
+        },
+        wrong() {
+          playTone(210, 0.18, 'sawtooth', 0.05, 0);
+          playTone(155, 0.26, 'triangle', 0.07, 0.09);
+        },
+        fanfare() {
+          playTone(523.25, 0.18, 'triangle', 0.07, 0);
+          playTone(659.25, 0.18, 'triangle', 0.07, 0.1);
+          playTone(783.99, 0.18, 'triangle', 0.07, 0.2);
+          playTone(1046.5, 0.42, 'sine', 0.09, 0.3);
+        }
+      };
+    })();
+
+    // =========================================================================
+    // 2. DATA: 20 MAIN QUOTES (10 Les Misérables, 10 Critique of Pure Reason)
+    // =========================================================================
+    const MAIN_QUOTES = [
+      {
+        text: "To love another person is to see the face of God.",
+        author: "hugo",
+        hint: "Romantic devotion and spiritual transcendence—very 19th-century French drama.",
+        receipt: "From Victor Hugo’s Les Misérables. Hugo frames love as the ultimate moral and divine light breaking through human suffering."
+      },
+      {
+        text: "Thoughts without content are empty, intuitions without concepts are blind.",
+        author: "kant",
+        hint: "Balances raw sensory input against mental frameworks.",
+        receipt: "From Immanuel Kant’s Critique of Pure Reason. This famous line sums up how knowledge requires both experience and conceptual categories."
+      },
+      {
+        text: "Even the darkest night will end and the sun will rise.",
+        author: "hugo",
+        hint: "Classic hopeful metaphor about enduring oppression and despair.",
+        receipt: "From Les Misérables. Hugo’s lyrical optimism drives the novel’s faith in redemption and social justice."
+      },
+      {
+        text: "I had to deny knowledge in order to make room for faith.",
+        author: "kant",
+        hint: "A famous disclaimer in the Preface about the limits of human reason.",
+        receipt: "From Kant’s Critique of Pure Reason (Preface to the 2nd edition). He argues pure reason can’t prove everything, leaving room for moral belief."
+      },
+      {
+        text: "To die is nothing; it is frightful not to live.",
+        author: "hugo",
+        hint: "Spoken as a passionate declaration about courage and meaningful existence.",
+        receipt: "From Les Misérables (Jean Valjean). Hugo contrasts biological survival with living truly through love and sacrifice."
+      },
+      {
+        text: "All our knowledge begins with the senses, proceeds then to the understanding, and ends with reason.",
+        author: "kant",
+        hint: "Maps out a strict three-stage pipeline for how the human mind works.",
+        receipt: "From Critique of Pure Reason. Kant systematically separates sensibility, understanding, and reason as distinct cognitive faculties."
+      },
+      {
+        text: "There is nothing like a dream to create the future.",
+        author: "hugo",
+        hint: "Idealistic, revolutionary, and punchy—like a banner on a street corner.",
+        receipt: "From Les Misérables. Hugo celebrates imagination as the spark behind social progress and historical change."
+      },
+      {
+        text: "Time is nothing other than the form of inner sense, i.e., of the intuition of our self and our inner state.",
+        author: "kant",
+        hint: "Treats something we assume is 'out there' as a built-in lens of our mind.",
+        receipt: "From Critique of Pure Reason (Transcendental Aesthetic). Kant argues space and time are forms of human intuition, not things-in-themselves."
+      },
+      {
+        text: "He who opens a school door, closes a prison.",
+        author: "hugo",
+        hint: "An aphorism about education as the antidote to crime and poverty.",
+        receipt: "Attributed to Victor Hugo in the spirit of Les Misérables, where systemic poverty and lack of education fuel injustice."
+      },
+      {
+        text: "Experience without theory is blind, but theory without experience is mere intellectual play.",
+        author: "kant",
+        hint: "A pragmatic warning against both pure guesswork and ivory-tower daydreaming.",
+        receipt: "From Kant’s Critique of Pure Reason tradition. Kant insists empirical data and rational structure must work together."
+      },
+      {
+        text: "The supreme happiness of life is the conviction that we are loved; loved for ourselves, or rather, loved in spite of ourselves.",
+        author: "hugo",
+        hint: "Warm, emotional, and deeply human—zero talk of 'a priori' here.",
+        receipt: "From Les Misérables. Hugo captures the grace and vulnerability at the heart of Jean Valjean’s redemption arc."
+      },
+      {
+        text: "Human reason has the peculiar fate that it is burdened with questions which it cannot dismiss, since they are given to it by the nature of reason itself.",
+        author: "kant",
+        hint: "Opens the book by comparing the mind to a detective stuck on unsolvable cases.",
+        receipt: "The iconic opening line of the Preface to Kant’s Critique of Pure Reason, introducing the problem of metaphysics."
+      },
+      {
+        text: "A man is not idle because he is absorbed in thought. There is a visible labor and there is an invisible labor.",
+        author: "hugo",
+        hint: "Defends quiet contemplation as hard work—very poetic, almost a sermon.",
+        receipt: "From Les Misérables. Hugo frequently pauses his plot to celebrate moral reflection and inner struggle."
+      },
+      {
+        text: "Space is not an empirical concept that has been drawn from outer experiences.",
+        author: "kant",
+        hint: "Argues geometry exists inside your head before you ever measure a table.",
+        receipt: "From Critique of Pure Reason. Kant claims space is a pure a priori form of intuition that makes outer experience possible."
+      },
+      {
+        text: "Music expresses that which cannot be put into words and that which cannot remain silent.",
+        author: "hugo",
+        hint: "Lyrical reflection on art and the unspoken depths of the soul.",
+        receipt: "From Victor Hugo’s literary world (closely paired with his Les Misérables ethos). Pure Romantic reverence for emotion."
+      },
+      {
+        text: "Out of the crooked timber of humanity, no straight thing was ever made.",
+        author: "kant",
+        hint: "A surprisingly vivid woodworking metaphor from an otherwise abstract German thinker.",
+        receipt: "A classic Kantian line (from his critical period essays alongside Critique of Pure Reason) reflecting his sober view of human imperfection."
+      },
+      {
+        text: "Life’s great happiness is to be convinced we are loved.",
+        author: "hugo",
+        hint: "Short, tender, and straight out of a tear-jerking novel.",
+        receipt: "From Les Misérables. Hugo returns again and again to the healing power of unconditional love."
+      },
+      {
+        text: "The understanding can intuit nothing, the senses can think nothing. Only through their union can knowledge arise.",
+        author: "kant",
+        hint: "Sounds like a blueprint for how a mind assembles reality.",
+        receipt: "From Critique of Pure Reason (Transcendental Logic). Kant defines cognition as the mandatory partnership of perception and concept."
+      },
+      {
+        text: "So long as there shall exist, by reason of law and custom, a social condemnation... books of the nature of this one cannot be useless.",
+        author: "hugo",
+        hint: "A passionate preface explaining why the author wrote the story.",
+        receipt: "From the Preface to Les Misérables (1862). Hugo openly declares his book is a protest against poverty, ignorance, and degradation."
+      },
+      {
+        text: "It is indeed a great and necessary proof of cleverness or insight to know what one should reasonably ask.",
+        author: "kant",
+        hint: "More about framing the right logical question than chasing dramatic answers.",
+        receipt: "From Critique of Pure Reason. Kant warns that asking impossible or ill-formed questions leads only to circular philosophy."
+      }
+    ];
+
+    // =========================================================================
+    // 3. DATA: 5 BONUS DOTA 2 MINI-GAMES (Easy-to-Medium)
+    // =========================================================================
+    const BONUS_GAMES = [
+      {
+        type: "Voice Line Guess",
+        visual: `<div class="text-4xl">🎙️</div>`,
+        question: "Which hero dramatically shouts: \"From the Ghastly Eyrie I can see to the ends of the world...\"?",
+        choices: ["Skywrath Mage", "Invoker", "Zeus", "Tinker"],
+        answer: 0,
+        hint: "He is a winged mage devoted to Vengeful Spirit—and famously never stops talking.",
+        receipt: "It’s Skywrath Mage! His famously long in-the-bag prediction speech has become an immortal Dota 2 meme."
+      },
+      {
+        type: "Item Silhouette",
+        visual: `
+          <svg class="w-24 h-24 rounded-2xl p-2" style="background: linear-gradient(135deg, #2b211a, #4a3528);" viewBox="0 0 64 64" fill="none">
+            <path d="M14 50 L26 38 M22 34 L30 42" stroke="#6b8eb5" stroke-width="5" stroke-linecap="round"/>
+            <path d="M26 38 L52 12 L44 28 Z" fill="#4f93e6" stroke="#b8dcff" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="48" cy="16" r="4" fill="#d9f0ff"/>
+          </svg>
+        `,
+        question: "Name this iconic 2,250-gold item that lets you teleport a short distance instantly.",
+        choices: ["Shadow Blade", "Blink Dagger", "Force Staff", "Eul's Scepter"],
+        answer: 1,
+        hint: "If an enemy hero damages you, it goes on a 3-second cooldown.",
+        receipt: "Blink Dagger! The blue silhouette and instant initiation make it one of the most iconic items in Dota 2 history."
+      },
+      {
+        type: "3-Emoji Ability Clue",
+        visual: `<div class="text-5xl tracking-widest">🪝 🥩 🤢</div>`,
+        question: "Which classic hero is represented by these three emojis?",
+        choices: ["Bloodseeker", "Pudge", "Lifestealer", "Slark"],
+        answer: 1,
+        hint: "Known for yelling \"Fresh Meat!\" and dragging enemies out of position.",
+        receipt: "Pudge, the Butcher! Meat Hook, Fresh Meat (Dismember), and Rot—every pub player knows him."
+      },
+      {
+        type: "Item Silhouette",
+        visual: `
+          <svg class="w-24 h-24 rounded-2xl p-2" style="background: linear-gradient(135deg, #1c2e38, #2f4b5a);" viewBox="0 0 64 64" fill="none">
+            <line x1="20" y1="52" x2="44" y2="18" stroke="#d4af37" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="46" cy="15" r="8" fill="#3fa9f5" stroke="#a8e1ff" stroke-width="2.5"/>
+            <circle cx="44" cy="13" r="2.5" fill="#ffffff"/>
+          </svg>
+        `,
+        question: "This 4,200-gold blue scepter upgrades a hero's ultimate (or grants a new ability).",
+        choices: ["Dagon", "Aghanim's Scepter", "Scythe of Vyse", "Orchid Malevolence"],
+        answer: 1,
+        hint: "Named after a famous wizard; everyone calls it \"Aghs\".",
+        receipt: "Aghanim’s Scepter! Arguably the most exciting pickup for turning normal spells into highlight reels."
+      },
+      {
+        type: "Classic Mechanic",
+        visual: `<div class="text-4xl">👹 🛡️</div>`,
+        question: "What item does Roshan drop upon death that grants the carrier a second life for 5 minutes?",
+        choices: ["Divine Rapier", "Aegis of the Immortal", "Cheese", "Refresher Shard"],
+        answer: 1,
+        hint: "If you don't die before the timer expires, it heals you to full instead.",
+        receipt: "Aegis of the Immortal! Securing Roshan and claiming the Aegis often decides the entire match."
+      }
+    ];
+
+    // =========================================================================
+    // 4. STATE & DOM HELPERS
+    // =========================================================================
+    let state = {
+      phase: 'intro', // 'intro' | 'main' | 'bonus-intro' | 'bonus' | 'end'
+      mainOrder: [],
+      mainIndex: 0,
+      mainScore: 0,
+      mainCorrect: 0,
+      mainAnswered: false,
+      mainHintUsed: false,
+
+      bonusIndex: 0,
+      bonusScore: 0,
+      bonusCorrect: 0,
+      bonusAnswered: false,
+      bonusHintUsed: false,
+
+      totalHintsUsed: 0
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function showScreen(name) {
+      state.phase = name;
+      ['screen-intro', 'screen-main', 'screen-bonus-intro', 'screen-bonus', 'screen-end'].forEach((id) => {
+        $(id).classList.add('hidden');
+      });
+      const target = $('screen-' + name);
+      target.classList.remove('hidden');
+      target.classList.remove('animate-enter');
+      void target.offsetWidth; // trigger reflow for smooth re-animation
+      target.classList.add('animate-enter');
+
+      // Toggle header live scores
+      if (name === 'intro') {
+        $('header-scores').classList.add('hidden');
+        $('header-scores').classList.remove('flex');
+      } else {
+        $('header-scores').classList.remove('hidden');
+        $('header-scores').classList.add('flex');
+      }
+
+      if (name === 'bonus' || name === 'end') {
+        $('header-bonus-pill').classList.remove('hidden');
+        $('header-bonus-pill').classList.add('flex');
+      } else {
+        $('header-bonus-pill').classList.add('hidden');
+        $('header-bonus-pill').classList.remove('flex');
+      }
+
+      updateHeaderScores();
+    }
+
+    function updateHeaderScores() {
+      $('header-main-score').textContent = state.mainScore;
+      $('header-bonus-score').textContent = state.bonusScore;
+    }
+
+    // =========================================================================
+    // 5. MAIN ROUND LOGIC
+    // =========================================================================
+    function startMainRound() {
+      SoundFX.click();
+      state.mainOrder = shuffle(MAIN_QUOTES);
+      state.mainIndex = 0;
+      state.mainScore = 0;
+      state.mainCorrect = 0;
+      state.bonusIndex = 0;
+      state.bonusScore = 0;
+      state.bonusCorrect = 0;
+      state.totalHintsUsed = 0;
+
+      showScreen('main');
+      renderMainQuestion();
+    }
+
+    function renderMainQuestion() {
+      const q = state.mainOrder[state.mainIndex];
+      state.mainAnswered = false;
+      state.mainHintUsed = false;
+
+      $('main-progress-text').textContent = `Question ${state.mainIndex + 1} of ${state.mainOrder.length}`;
+      $('main-progress-bar').style.width = `${((state.mainIndex + 1) / state.mainOrder.length) * 100}%`;
+      $('main-quote-text').textContent = q.text;
+
+      // Reset hint
+      $('main-hint-btn').disabled = false;
+      $('main-hint-btn').classList.remove('opacity-50', 'cursor-not-allowed');
+      $('main-hint-box').classList.add('hidden');
+      $('main-hint-text').textContent = q.hint;
+
+      // Reset choice buttons
+      ['btn-choice-hugo', 'btn-choice-kant'].forEach((id) => {
+        const btn = $(id);
+        btn.disabled = false;
+        btn.className = 'choice-btn rounded-2xl p-4 sm:p-5 text-left border-2 bg-white/85 cursor-pointer flex items-center justify-between gap-3 ' +
+          (id.includes('hugo') ? 'border-[#8c4a2f]/25' : 'border-[#4f6f42]/25');
+      });
+
+      // Hide receipt
+      $('main-receipt').classList.add('hidden');
+    }
+
+    function revealMainHint() {
+      if (state.mainAnswered || state.mainHintUsed) return;
+      SoundFX.hint();
+      state.mainHintUsed = true;
+      state.totalHintsUsed++;
+      $('main-hint-box').classList.remove('hidden');
+      $('main-hint-btn').disabled = true;
+      $('main-hint-btn').classList.add('opacity-50', 'cursor-not-allowed');
+    }
+
+    function answerMain(choice) {
+      if (state.mainAnswered) return;
+      state.mainAnswered = true;
+
+      const q = state.mainOrder[state.mainIndex];
+      const isCorrect = choice === q.author;
+      const pts = isCorrect ? (state.mainHintUsed ? 50 : 100) : 0;
+
+      if (isCorrect) {
+        state.mainScore += pts;
+        state.mainCorrect++;
+        SoundFX.correct();
+      } else {
+        SoundFX.wrong();
+      }
+      updateHeaderScores();
+
+      // Style choice buttons
+      const hugoBtn = $('btn-choice-hugo');
+      const kantBtn = $('btn-choice-kant');
+      [hugoBtn, kantBtn].forEach((b) => {
+        b.disabled = true;
+        const val = b.dataset.choice;
+        if (val === q.author) {
+          b.classList.add('border-[#4f6f42]', 'bg-[#e6efe1]');
+        } else if (val === choice && !isCorrect) {
+          b.classList.add('border-[#c46e78]', 'bg-[#f9eaec]');
+        } else {
+          b.classList.add('opacity-55');
+        }
+      });
+
+      // Populate receipt drawer
+      const receipt = $('main-receipt');
+      receipt.classList.remove('hidden');
+      if (isCorrect) {
+        receipt.className = 'rounded-2xl p-4 sm:p-5 border bg-[#e6efe1]/90 border-[#4f6f42]/35 animate-enter';
+        $('main-receipt-icon').textContent = '✅';
+        $('main-receipt-title').textContent = state.mainHintUsed ? 'Correct! (Hint Tax Applied)' : 'Spot on!';
+        $('main-receipt-pts').textContent = `+${pts} pts`;
+        $('main-receipt-pts').className = 'text-xs font-bold px-2.5 py-1 rounded-full tabular-nums bg-[#4f6f42] text-white';
+      } else {
+        receipt.className = 'rounded-2xl p-4 sm:p-5 border bg-[#f9eaec]/90 border-[#c46e78]/40 animate-enter';
+        $('main-receipt-icon').textContent = '❌';
+        $('main-receipt-title').textContent = `Not quite — that’s ${q.author === 'hugo' ? 'Les Misérables' : 'Critique of Pure Reason'}`;
+        $('main-receipt-pts').textContent = '+0 pts';
+        $('main-receipt-pts').className = 'text-xs font-bold px-2.5 py-1 rounded-full tabular-nums bg-[#8f3c47] text-white';
+      }
+      $('main-receipt-body').textContent = q.receipt;
+      $('main-next-btn').innerHTML = state.mainIndex === state.mainOrder.length - 1
+        ? 'Unlock Bonus Roshan Round <span class="ml-1 opacity-80 text-xs">(Enter)</span>'
+        : 'Next Quote <span class="ml-1 opacity-80 text-xs">(Enter)</span>';
+    }
+
+    function nextMain() {
+      if (!state.mainAnswered) return;
+      SoundFX.click();
+      if (state.mainIndex < state.mainOrder.length - 1) {
+        state.mainIndex++;
+        renderMainQuestion();
+      } else {
+        SoundFX.fanfare();
+        $('transition-main-score').textContent = `${state.mainScore} / 2000`;
+        showScreen('bonus-intro');
+      }
+    }
+
+    // =========================================================================
+    // 6. BONUS DOTA 2 ROUND LOGIC
+    // =========================================================================
+    function startBonusRound() {
+      SoundFX.click();
+      state.bonusIndex = 0;
+      showScreen('bonus');
+      renderBonusQuestion();
+    }
+
+    function renderBonusQuestion() {
+      const g = BONUS_GAMES[state.bonusIndex];
+      state.bonusAnswered = false;
+      state.bonusHintUsed = false;
+
+      $('bonus-progress-text').textContent = `Mini-Game ${state.bonusIndex + 1} of ${BONUS_GAMES.length}`;
+      $('bonus-progress-bar').style.width = `${((state.bonusIndex + 1) / BONUS_GAMES.length) * 100}%`;
+      $('bonus-type-badge').textContent = g.type;
+      $('bonus-visual').innerHTML = g.visual || '';
+      $('bonus-question-text').textContent = g.question;
+
+      // Reset hint
+      $('bonus-hint-btn').disabled = false;
+      $('bonus-hint-btn').classList.remove('opacity-50', 'cursor-not-allowed');
+      $('bonus-hint-box').classList.add('hidden');
+      $('bonus-hint-text').textContent = g.hint;
+
+      // Render 4 choices
+      const choicesEl = $('bonus-choices');
+      choicesEl.innerHTML = '';
+      g.choices.forEach((label, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.idx = idx;
+        btn.className = 'choice-btn rounded-2xl p-3.5 sm:p-4 text-left border-2 border-[#8c4a2f]/20 bg-white/85 font-semibold text-sm sm:text-base text-[#2b211a] cursor-pointer flex items-center justify-between gap-2';
+        btn.innerHTML = `<span>${label}</span><span class="kbd">${idx + 1}</span>`;
+        btn.addEventListener('click', () => answerBonus(idx));
+        choicesEl.appendChild(btn);
+      });
+
+      $('bonus-receipt').classList.add('hidden');
+    }
+
+    function revealBonusHint() {
+      if (state.bonusAnswered || state.bonusHintUsed) return;
+      SoundFX.hint();
+      state.bonusHintUsed = true;
+      state.totalHintsUsed++;
+      $('bonus-hint-box').classList.remove('hidden');
+      $('bonus-hint-btn').disabled = true;
+      $('bonus-hint-btn').classList.add('opacity-50', 'cursor-not-allowed');
+    }
+
+    function answerBonus(idx) {
+      if (state.bonusAnswered) return;
+      state.bonusAnswered = true;
+
+      const g = BONUS_GAMES[state.bonusIndex];
+      const isCorrect = idx === g.answer;
+      const pts = isCorrect ? (state.bonusHintUsed ? 50 : 100) : 0;
+
+      if (isCorrect) {
+        state.bonusScore += pts;
+        state.bonusCorrect++;
+        SoundFX.correct();
+      } else {
+        SoundFX.wrong();
+      }
+      updateHeaderScores();
+
+      Array.from($('bonus-choices').children).forEach((btn) => {
+        btn.disabled = true;
+        const bIdx = Number(btn.dataset.idx);
+        if (bIdx === g.answer) {
+          btn.classList.add('border-[#4f6f42]', 'bg-[#e6efe1]');
+        } else if (bIdx === idx && !isCorrect) {
+          btn.classList.add('border-[#c46e78]', 'bg-[#f9eaec]');
+        } else {
+          btn.classList.add('opacity-55');
+        }
+      });
+
+      const receipt = $('bonus-receipt');
+      receipt.classList.remove('hidden');
+      if (isCorrect) {
+        receipt.className = 'rounded-2xl p-4 sm:p-5 border bg-[#e6efe1]/90 border-[#4f6f42]/35 animate-enter';
+        $('bonus-receipt-icon').textContent = '🏆';
+        $('bonus-receipt-title').textContent = state.bonusHintUsed ? 'WP! (Hint Tax Applied)' : 'Well Played!';
+        $('bonus-receipt-pts').textContent = `+${pts} pts`;
+        $('bonus-receipt-pts').className = 'text-xs font-bold px-2.5 py-1 rounded-full tabular-nums bg-[#4f6f42] text-white';
+      } else {
+        receipt.className = 'rounded-2xl p-4 sm:p-5 border bg-[#f9eaec]/90 border-[#c46e78]/40 animate-enter';
+        $('bonus-receipt-icon').textContent = '💀';
+        $('bonus-receipt-title').textContent = `Denied — it’s ${g.choices[g.answer]}`;
+        $('bonus-receipt-pts').textContent = '+0 pts';
+        $('bonus-receipt-pts').className = 'text-xs font-bold px-2.5 py-1 rounded-full tabular-nums bg-[#8f3c47] text-white';
+      }
+      $('bonus-receipt-body').textContent = g.receipt;
+      $('bonus-next-btn').innerHTML = state.bonusIndex === BONUS_GAMES.length - 1
+        ? 'See Final Scorecard <span class="ml-1 opacity-80 text-xs">(Enter)</span>'
+        : 'Next Mini-Game <span class="ml-1 opacity-80 text-xs">(Enter)</span>';
+    }
+
+    function nextBonus() {
+      if (!state.bonusAnswered) return;
+      SoundFX.click();
+      if (state.bonusIndex < BONUS_GAMES.length - 1) {
+        state.bonusIndex++;
+        renderBonusQuestion();
+      } else {
+        SoundFX.fanfare();
+        renderEndScreen();
+      }
+    }
+
+    // =========================================================================
+    // 7. END SCREEN (SCREENSHOT-READY, NO SHARE BUTTON)
+    // =========================================================================
+    function renderEndScreen() {
+      const total = state.mainScore + state.bonusScore;
+      $('end-total-score').textContent = total;
+      $('end-main-score').textContent = `${state.mainScore}`;
+      $('end-main-acc').textContent = `${state.mainCorrect}/20 right`;
+      $('end-bonus-score').textContent = `${state.bonusScore}`;
+      $('end-bonus-acc').textContent = `${state.bonusCorrect}/5 right`;
+      $('end-hints-used').textContent = `${state.totalHintsUsed}`;
+      $('end-hint-tax').textContent = `-${state.totalHintsUsed * 50} pts potential`;
+
+      let rankTitle = 'Lost in Königsberg (No TP Scroll)';
+      let rankDesc = 'Still wandering between metaphysics and the jungle. Grab another ghraybeh and queue again!';
+      if (total >= 2000) {
+        rankTitle = 'Transcendental Archon';
+        rankDesc = 'Master of synthetic a priori truths, revolutionary barricades, and Roshan timings.';
+      } else if (total >= 1200) {
+        rankTitle = 'Barricade Support';
+        rankDesc = 'Holding the line with wards, ma\'amoul, and solid Enlightenment energy.';
+      }
+
+      $('end-rank-title').textContent = rankTitle;
+      $('end-rank-desc').textContent = rankDesc;
+
+      showScreen('end');
+    }
+
+    // =========================================================================
+    // 8. EVENT LISTENERS & KEYBOARD SHORTCUTS
+    // =========================================================================
+    $('sound-toggle').addEventListener('click', () => {
+      const on = SoundFX.toggle();
+      $('sound-toggle').setAttribute('aria-pressed', String(on));
+      $('sound-icon').textContent = on ? '🔊' : '🔇';
+      $('sound-label').textContent = on ? 'Sound On' : 'Sound Off';
+    });
+
+    $('btn-start').addEventListener('click', startMainRound);
+    $('btn-choice-hugo').addEventListener('click', () => answerMain('hugo'));
+    $('btn-choice-kant').addEventListener('click', () => answerMain('kant'));
+    $('main-hint-btn').addEventListener('click', revealMainHint);
+    $('main-next-btn').addEventListener('click', nextMain);
+
+    $('btn-start-bonus').addEventListener('click', startBonusRound);
+    $('bonus-hint-btn').addEventListener('click', revealBonusHint);
+    $('bonus-next-btn').addEventListener('click', nextBonus);
+
+    $('btn-play-again').addEventListener('click', () => {
+      SoundFX.click();
+      showScreen('intro');
+    });
+
+    // Global keyboard shortcuts: 1/2 (or 1-4 in bonus), H for hint, Enter/Space for next
+    document.addEventListener('keydown', (e) => {
+      const key = e.key.toLowerCase();
+
+      if (state.phase === 'main') {
+        if (key === '1' && !state.mainAnswered) answerMain('hugo');
+        else if (key === '2' && !state.mainAnswered) answerMain('kant');
+        else if (key === 'h' && !state.mainAnswered) revealMainHint();
+        else if ((key === 'enter' || key === ' ') && state.mainAnswered) {
+          e.preventDefault();
+          nextMain();
+        }
+      } else if (state.phase === 'bonus') {
+        if (['1', '2', '3', '4'].includes(key) && !state.bonusAnswered) {
+          answerBonus(Number(key) - 1);
+        } else if (key === 'h' && !state.bonusAnswered) revealBonusHint();
+        else if ((key === 'enter' || key === ' ') && state.bonusAnswered) {
+          e.preventDefault();
+          nextBonus();
+        }
+      } else if (state.phase === 'intro' && key === 'enter') {
+        startMainRound();
+      } else if (state.phase === 'bonus-intro' && key === 'enter') {
+        startBonusRound();
+      }
+    });
+  </script>
+</body>
+</html>
