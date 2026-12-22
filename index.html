@@ -68,28 +68,35 @@ const parts = location.pathname.split("/").filter(Boolean);
 const owner = host.endsWith(".github.io") ? host.split(".")[0] : "kleinhax0r";
 const repo = parts[0] || "firstprojee";
 const API_ROOT = "https://api.github.com/repos/" + owner + "/" + repo + "/contents";
-const CACHE_KEY = "gameHubCache_v1";
-const TTL = 50 * 60 * 1000;
+const CACHE_KEY = "gameHubCache_v2";
+const TTL = 30 * 60 * 1000; // 30 mins
 
+// Custom cards for known folders. Keys are lowercase.
 const KNOWN = {
-  "ruby":       { emoji:"🐱🐶", title:"Kenji & Bowser",              desc:"Photo puzzle, falling photos, memory, love quiz & shuffle" },
-  "jingle-jam": { emoji:"🎅🧝", title:"Jingle Jam",                  desc:"Find Santa, Whack-an-Elf & Gift Catcher" },
-  "berserk":    { emoji:"⚔️🦅", title:"Berserk: Trials of the Hawk", desc:"Lore trivia, riddles & Which Hawk are you?" },
-  "snowed-in":  { emoji:"🌌🌨️", title:"Snowed In",                   desc:"10 winter riddles, ciphers & a glowing tree" },
-  "restricted": { emoji:"🕯️📜", title:"The Restricted Section Exam", desc:"12 hard Harry Potter questions · 25s each" },
-  "ravenclaw":  { emoji:"🦅🎄", title:"A Ravenclaw Christmas Quiz",  desc:"10 festive Harry Potter questions" }
+  "ruby":        { emoji:"🐱🐶", title:"Kenji & Bowser",              desc:"Photo puzzle, falling photos, memory, love quiz & shuffle" },
+  "jingle-jam":  { emoji:"🎅🧝", title:"Jingle Jam",                  desc:"Find Santa, Whack-an-Elf & Gift Catcher" },
+  "berserk":     { emoji:"⚔️🦅", title:"Berserk: Trials of the Hawk", desc:"Lore trivia, riddles & Which Hawk are you?" },
+  "snowed-in":   { emoji:"🌌🌨️", title:"Snowed In",                   desc:"10 winter riddles, ciphers & a glowing tree" },
+  "restricted":  { emoji:"🕯️📜", title:"The Restricted Section Exam", desc:"12 hard Harry Potter questions · 25s each" },
+  "ravenclaw":   { emoji:"🦅🎄", title:"A Ravenclaw Christmas Quiz",  desc:"10 festive Harry Potter questions" },
+  "quotes-game": { emoji:"💬✨", title:"Quotes Game",                 desc:"Guess the quote!" }
 };
+
+// Fallback list if GitHub API is rate-limited on first load
+const FALLBACK_FOLDERS = [
+  "ruby","jingle-jam","berserk","snowed-in","restricted","ravenclaw","quotes-game"
+];
 
 const grid = document.getElementById("grid");
 const err = document.getElementById("err");
 const note = document.getElementById("note");
 
 function pretty(n){
-  return n.replace(/[-_]+/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+  return n.replace(/[-_]+/g," ").replace(/\b\w/g, c => c.toUpperCase());
 }
 function loadCache(){
-  try{ return JSON.parse(localStorage.getItem(CACHE_KEY)) || {ts:0,data:null}; }
-  catch(e){ return {ts:0,data:null}; }
+  try{ return JSON.parse(localStorage.getItem(CACHE_KEY)) || {ts:0, data:null}; }
+  catch(e){ return {ts:0, data:null}; }
 }
 function saveCache(obj){
   try{ localStorage.setItem(CACHE_KEY, JSON.stringify(obj)); }catch(e){}
@@ -103,7 +110,15 @@ function render(folders){
   }
   note.textContent = "";
   folders.forEach(name=>{
-    const meta = KNOWN[name] || { emoji:"🎮", title:pretty(name), desc:"Click to play →" };
+    const key = name.toLowerCase();
+    let meta = KNOWN[key];
+    // Extra forgiving match for quotes folder name variants
+    if(!meta && key.includes("quote")){
+      meta = KNOWN["quotes-game"];
+    }
+    if(!meta){
+      meta = { emoji:"🎮", title:pretty(name), desc:"Click to play →" };
+    }
     const a = document.createElement("a");
     a.className = "card";
     a.href = "./" + encodeURIComponent(name) + "/";
@@ -138,9 +153,9 @@ async function load(force){
       render(cached.data);
       note.textContent = "Showing saved list (GitHub API limit hit).";
     }else{
-      note.textContent = "";
-      err.hidden = false;
-      err.textContent = "Couldn’t load games: " + e.message;
+      // Never show an empty page — use fallback list
+      render(FALLBACK_FOLDERS);
+      note.textContent = "Showing built-in list (GitHub API busy).";
     }
   }
 }
