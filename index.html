@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
-  :root{--gold:#e0b04a;--night:#0c0812}
+  :root{--gold:#e0b04a}
   *{box-sizing:border-box}
   body{
     margin:0;min-height:100vh;padding:2rem 1.25rem;font-family:"Nunito",system-ui,sans-serif;font-weight:600;
@@ -16,29 +16,34 @@
       radial-gradient(100% 80% at 50% 100%,#24182e,#0c0812 75%);
     color:#f6efe6;display:flex;flex-direction:column;align-items:center;
   }
-  .wrap{max-width:820px;width:100%;text-align:center}
+  .wrap{max-width:860px;width:100%;text-align:center}
   h1{
     font-family:"Cinzel",Georgia,serif;font-size:clamp(1.9rem,6.5vw,3rem);
     margin:.2rem 0 .4rem;color:#fff;letter-spacing:.03em;
     text-shadow:0 0 22px rgba(224,176,74,.5);
   }
-  .sub{color:#d7c8b6;margin:0 0 1.8rem;font-size:1rem}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem;text-align:left}
+  .sub{color:#d7c8b6;margin:0 0 1.4rem;font-size:1rem}
+  .topbar{display:flex;gap:.6rem;justify-content:center;margin-bottom:1.4rem;flex-wrap:wrap}
+  .btn{
+    font-family:"Nunito",sans-serif;font-weight:700;font-size:.9rem;color:#fff;
+    background:rgba(255,255,255,.08);border:1px solid rgba(224,176,74,.5);
+    border-radius:999px;padding:.5rem 1rem;cursor:pointer;
+  }
+  .btn:hover{border-color:#ffd369}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:1rem;text-align:left}
   a.card{
     display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;color:#fff;
     background:rgba(18,13,26,.82);border:2px solid var(--gold);border-radius:18px;
-    padding:1.25rem 1.1rem;min-height:140px;
+    padding:1.25rem 1.1rem;min-height:145px;
     box-shadow:0 0 24px rgba(224,176,74,.14),inset 0 0 24px rgba(0,0,0,.45);
     transition:transform .15s,box-shadow .15s,border-color .15s;
   }
-  a.card:hover{
-    transform:translateY(-5px);
-    box-shadow:0 0 36px rgba(224,176,74,.35);
-    border-color:#ffd369;
-  }
+  a.card:hover{transform:translateY(-5px);box-shadow:0 0 36px rgba(224,176,74,.35);border-color:#ffd369}
   .emoji{font-size:2rem;margin-bottom:.45rem;line-height:1}
   .card b{font-family:"Cinzel",Georgia,serif;font-size:1.08rem;margin-bottom:.35rem;color:#ffd369;display:block}
   .card span{font-size:.9rem;color:#dfd2e8;line-height:1.4}
+  .note{color:#b7a6c8;font-size:.9rem;margin-top:1.5rem}
+  .err{margin-top:1rem;background:#351622;border:1px solid #a33;border-radius:12px;padding:.9rem;color:#ffd7dc;font-size:.9rem}
   footer{margin-top:2rem;color:#a99bb8;font-size:.85rem}
 </style>
 </head>
@@ -47,39 +52,101 @@
   <h1>Mini-Game Arcade</h1>
   <p class="sub">Pick a game 👇</p>
 
-  <div class="grid">
-    <a class="card" href="./ruby/">
-      <div><div class="emoji">🐱🐶</div><b>Kenji &amp; Bowser</b></div>
-      <span>Photo puzzle, falling photos, memory, love quiz &amp; shuffle</span>
-    </a>
-
-    <a class="card" href="./jingle-jam/">
-      <div><div class="emoji">🎅🧝</div><b>Jingle Jam</b></div>
-      <span>Find Santa, Whack-an-Elf &amp; Gift Catcher</span>
-    </a>
-
-    <a class="card" href="./berserk/">
-      <div><div class="emoji">⚔️🦅</div><b>Berserk: Trials of the Hawk</b></div>
-      <span>Lore trivia, riddles &amp; Which Hawk are you?</span>
-    </a>
-
-    <a class="card" href="./snowed-in/">
-      <div><div class="emoji">🌌🌨️</div><b>Snowed In</b></div>
-      <span>10 winter riddles, ciphers &amp; a glowing Christmas tree</span>
-    </a>
-
-    <a class="card" href="./restricted/">
-      <div><div class="emoji">🕯️📜</div><b>The Restricted Section Exam</b></div>
-      <span>12 hard Harry Potter questions · 25s each</span>
-    </a>
-
-    <a class="card" href="./ravenclaw/">
-      <div><div class="emoji">🦅🎄</div><b>A Ravenclaw Christmas Quiz</b></div>
-      <span>10 festive Harry Potter questions</span>
-    </a>
+  <div class="topbar">
+    <button class="btn" id="refresh">Refresh list</button>
   </div>
 
+  <div id="grid" class="grid"></div>
+  <div id="err" class="err" hidden></div>
+  <p class="note" id="note">Loading games…</p>
   <footer>Merry Christmas ♡</footer>
 </div>
+
+<script>
+const host = location.hostname;
+const parts = location.pathname.split("/").filter(Boolean);
+const owner = host.endsWith(".github.io") ? host.split(".")[0] : "kleinhax0r";
+const repo = parts[0] || "firstprojee";
+const API_ROOT = "https://api.github.com/repos/" + owner + "/" + repo + "/contents";
+const CACHE_KEY = "gameHubCache_v1";
+const TTL = 50 * 60 * 1000;
+
+const KNOWN = {
+  "ruby":       { emoji:"🐱🐶", title:"Kenji & Bowser",              desc:"Photo puzzle, falling photos, memory, love quiz & shuffle" },
+  "jingle-jam": { emoji:"🎅🧝", title:"Jingle Jam",                  desc:"Find Santa, Whack-an-Elf & Gift Catcher" },
+  "berserk":    { emoji:"⚔️🦅", title:"Berserk: Trials of the Hawk", desc:"Lore trivia, riddles & Which Hawk are you?" },
+  "snowed-in":  { emoji:"🌌🌨️", title:"Snowed In",                   desc:"10 winter riddles, ciphers & a glowing tree" },
+  "restricted": { emoji:"🕯️📜", title:"The Restricted Section Exam", desc:"12 hard Harry Potter questions · 25s each" },
+  "ravenclaw":  { emoji:"🦅🎄", title:"A Ravenclaw Christmas Quiz",  desc:"10 festive Harry Potter questions" }
+};
+
+const grid = document.getElementById("grid");
+const err = document.getElementById("err");
+const note = document.getElementById("note");
+
+function pretty(n){
+  return n.replace(/[-_]+/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+}
+function loadCache(){
+  try{ return JSON.parse(localStorage.getItem(CACHE_KEY)) || {ts:0,data:null}; }
+  catch(e){ return {ts:0,data:null}; }
+}
+function saveCache(obj){
+  try{ localStorage.setItem(CACHE_KEY, JSON.stringify(obj)); }catch(e){}
+}
+
+function render(folders){
+  grid.innerHTML = "";
+  if(!folders.length){
+    note.textContent = "No game folders found yet.";
+    return;
+  }
+  note.textContent = "";
+  folders.forEach(name=>{
+    const meta = KNOWN[name] || { emoji:"🎮", title:pretty(name), desc:"Click to play →" };
+    const a = document.createElement("a");
+    a.className = "card";
+    a.href = "./" + encodeURIComponent(name) + "/";
+    a.innerHTML = `<div><div class="emoji">${meta.emoji}</div><b>${meta.title}</b></div>
+                   <span>${meta.desc}</span>`;
+    grid.appendChild(a);
+  });
+}
+
+async function load(force){
+  err.hidden = true;
+  const cached = loadCache();
+  if(!force && cached.data && Date.now() - cached.ts < TTL){
+    render(cached.data);
+    return;
+  }
+  note.textContent = "Loading games…";
+  try{
+    const res = await fetch(API_ROOT);
+    if(!res.ok) throw new Error("GitHub API " + res.status);
+    const items = await res.json();
+    const folders = items
+      .filter(x => x.type === "dir")
+      .map(x => x.name)
+      .filter(n => !n.startsWith(".") && n.toLowerCase() !== "images")
+      .sort((a,b)=>a.localeCompare(b));
+
+    saveCache({ts:Date.now(), data:folders});
+    render(folders);
+  }catch(e){
+    if(cached.data){
+      render(cached.data);
+      note.textContent = "Showing saved list (GitHub API limit hit).";
+    }else{
+      note.textContent = "";
+      err.hidden = false;
+      err.textContent = "Couldn’t load games: " + e.message;
+    }
+  }
+}
+
+document.getElementById("refresh").onclick = ()=>load(true);
+load(false);
+</script>
 </body>
 </html>
