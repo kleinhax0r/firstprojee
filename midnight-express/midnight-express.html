@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>The Midnight Express — 11 Unique Mini-Games</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --accent: #52c7f7;
+        --bronze: #cd8c52;
+        --gold: #f5c96b;
+        --crimson: #e04f5f;
+        --cream: #f4f7fb;
+        --muted: #a6bdd1;
+        --panel: rgba(6, 17, 30, 0.90);
+        --hf: "Cinzel", Georgia, serif;
+        --df: "Cinzel Decorative", "Cinzel", Georgia, serif;
+        --bf: "Nunito", "Segoe UI", system-ui, sans-serif;
+        color-scheme: dark;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0; min-height: 100%;
+        font-family: var(--bf); color: var(--cream);
+        background: #040d17; overflow-x: hidden;
+      }
+      #bg {
+        position: fixed; inset: 0; z-index: 0;
+        transition: background 1s ease;
+        background: linear-gradient(rgba(4,13,23,0.68), rgba(4,13,23,0.82)),
+          url("media/bg-train.jpg") center / cover no-repeat;
+      }
+      #bg.sc-train {
+        background: linear-gradient(rgba(4,13,23,0.66), rgba(4,13,23,0.80)),
+          url("media/bg-train.jpg") center / cover no-repeat;
+      }
+      #bg.sc-duel {
+        background: linear-gradient(rgba(8,10,24,0.74), rgba(5,7,18,0.88)),
+          url("media/bg-duel.jpg") center / cover no-repeat;
+      }
+      #bg.sc-forest {
+        background: linear-gradient(rgba(5,20,22,0.68), rgba(3,12,14,0.84)),
+          url("media/bg-forest.jpg") center / cover no-repeat;
+      }
+      #bg.sc-boss {
+        background: linear-gradient(rgba(28,8,16,0.68), rgba(10,4,10,0.86)),
+          url("media/bg-boss.jpg") center / cover no-repeat;
+      }
+      #bg.sc-raven {
+        background: linear-gradient(rgba(6,20,44,0.62), rgba(4,12,26,0.82)),
+          url("media/bg-raven.jpg") center / cover no-repeat;
+      }
+
+      #fx { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+      #curtain { position: fixed; inset: 0; z-index: 40; background: radial-gradient(circle, #102a47, #030a14); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+      #curtain.on { opacity: 1; }
+      #flash { position: fixed; inset: 0; z-index: 35; background: #dff6ff; opacity: 0; pointer-events: none; transition: opacity 0.16s ease; }
+      #flash.on { opacity: 0.5; }
+
+      .hud {
+        position: fixed; top: env(safe-area-inset-top, 10px);
+        left: 12px; right: 12px; z-index: 25;
+        display: flex; justify-content: space-between; align-items: center; gap: 0.4rem;
+        pointer-events: none;
+      }
+      .hud-left, .hud-right { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
+      .pill {
+        pointer-events: auto;
+        background: rgba(6, 17, 30, 0.86);
+        border: 1px solid rgba(82, 199, 247, 0.48);
+        border-radius: 999px; padding: 0.32rem 0.78rem;
+        font-size: 0.76rem; font-weight: 800; color: var(--gold);
+        backdrop-filter: blur(8px);
+      }
+      button.pill { cursor: pointer; font-family: var(--bf); color: var(--cream); }
+      button.pill.active { border-color: var(--accent); color: var(--accent); }
+
+      main {
+        position: relative; z-index: 5;
+        min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+        padding: 4.1rem 0.85rem 2rem;
+      }
+      .scr { display: none; width: 100%; max-width: 680px; animation: enter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      .scr.on { display: block; }
+      @keyframes enter { from { opacity: 0; transform: translateY(15px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+      .cinema {
+        position: relative; width: 100%; aspect-ratio: 16 / 9;
+        border-radius: 18px 18px 0 0; overflow: hidden;
+        border: 2px solid rgba(205, 140, 82, 0.75); border-bottom: 0;
+        background: #05111f; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+      }
+      .cinema svg, .cinema img, .cinema video { width: 100%; height: 100%; display: block; object-fit: cover; }
+      .cinema-tag {
+        position: absolute; top: 10px; left: 12px; z-index: 2;
+        background: rgba(5, 15, 28, 0.86); border: 1px solid rgba(245, 201, 107, 0.6);
+        border-radius: 8px; padding: 0.22rem 0.6rem;
+        font-family: var(--hf); font-size: 0.68rem; letter-spacing: 0.08em; color: var(--gold); text-transform: uppercase;
+      }
+      .panel {
+        background: var(--panel); border: 2px solid rgba(205, 140, 82, 0.75);
+        border-radius: 0 0 22px 22px; padding: 1.15rem 1.2rem 1.35rem;
+        backdrop-filter: blur(12px);
+        box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65), inset 0 0 28px rgba(0, 0, 0, 0.35);
+        text-align: center;
+      }
+      .prog-wrap { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; margin-bottom: 0.72rem; }
+      .prog-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); transition: width 0.45s ease; }
+
+      .eyebrow { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); font-weight: 800; margin-bottom: 0.25rem; }
+      h1 { font-family: var(--df); font-size: clamp(1.5rem, 5.4vw, 2.15rem); margin: 0 0 0.45rem; color: #fff; text-shadow: 0 0 20px rgba(82, 199, 247, 0.4); line-height: 1.18; }
+      h2 { font-family: var(--hf); font-size: clamp(1.2rem, 4.3vw, 1.55rem); margin: 0 0 0.38rem; color: #fff; }
+      p { margin: 0 0 0.78rem; color: #dbe8f5; line-height: 1.46; font-size: 0.93rem; }
+
+      .btn {
+        font-family: var(--hf); font-size: 0.94rem; font-weight: 800; letter-spacing: 0.04em;
+        color: #071626; background: linear-gradient(180deg, #ffe299, #d99b38);
+        border: 0; border-radius: 12px; padding: 0.68rem 1.35rem; min-height: 44px;
+        cursor: pointer; box-shadow: 0 4px 0 #7a5010, 0 0 18px rgba(245, 201, 107, 0.32);
+        transition: transform 0.1s ease, filter 0.15s ease;
+      }
+      .btn:hover { filter: brightness(1.08); }
+      .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #7a5010; }
+      .btn.blue { background: linear-gradient(180deg, #7be0ff, #2594d4); box-shadow: 0 4px 0 #104b73; color: #051321; }
+      .btn.crimson { background: linear-gradient(180deg, #ff7a88, #c92a3f); box-shadow: 0 4px 0 #6e101d; color: #fff; }
+
+      .choices { display: grid; gap: 0.48rem; margin-top: 0.65rem; text-align: left; }
+      .choice {
+        width: 100%; background: rgba(255, 255, 255, 0.055);
+        border: 1.5px solid rgba(82, 199, 247, 0.34); border-radius: 12px; padding: 0.66rem 0.86rem;
+        color: var(--cream); font-family: var(--bf); font-size: 0.9rem; font-weight: 700;
+        cursor: pointer; display: flex; align-items: center; gap: 0.6rem;
+        transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+      }
+      .choice:hover { background: rgba(82, 199, 247, 0.15); border-color: var(--accent); transform: translateX(6px); }
+      .choice .ic { font-size: 1.2rem; flex-shrink: 0; }
+
+      .mg-box { margin-top: 0.5rem; padding: 0.85rem; border-radius: 14px; background: rgba(4, 13, 24, 0.78); border: 1.5px solid rgba(82, 199, 247, 0.4); }
+      .mg-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); font-weight: 800; margin-bottom: 0.45rem; }
+
+      .game-canvas { width: 100%; height: 195px; display: block; border-radius: 12px; border: 2px solid rgba(82, 199, 247, 0.5); background: rgba(5, 15, 28, 0.94); touch-action: none; margin: 0.4rem 0; }
+      .rune-pad { display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap; margin: 0.5rem 0; }
+      .rune { width: 94px; height: 70px; border-radius: 12px; border: 2px solid rgba(205, 140, 82, 0.55); background: rgba(10, 28, 48, 0.92); color: var(--cream); font-family: var(--hf); font-size: 0.72rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; }
+      .rune span { font-size: 1.45rem; }
+      .rune.glow { border-color: var(--accent); box-shadow: 0 0 22px var(--accent); transform: scale(1.06); background: rgba(28, 72, 112, 0.95); }
+
+      .mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.45rem; max-width: 340px; margin: 0.5rem auto; }
+      .mem-card { height: 64px; border-radius: 10px; border: 2px solid rgba(205, 140, 82, 0.6); background: #0f2c4c; color: #fff; font-size: 1.55rem; cursor: pointer; transition: transform 0.15s ease, background 0.15s ease; }
+      .mem-card.open { background: #1e568a; border-color: var(--accent); }
+      .mem-card.done { background: #154d3d; border-color: #2ed573; opacity: 0.85; cursor: default; }
+
+      .letter-row { display: flex; justify-content: center; gap: 0.4rem; flex-wrap: wrap; margin: 0.55rem 0; }
+      .tile { width: 42px; height: 42px; border-radius: 9px; border: 2px solid var(--bronze); background: #112a47; color: #ffe6a3; font-family: var(--hf); font-size: 1.15rem; font-weight: 800; cursor: pointer; }
+      .tile:disabled { opacity: 0.35; cursor: default; }
+
+      .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; max-width: 280px; margin: 0.5rem auto; }
+      .cell { height: 62px; border-radius: 10px; border: 1.5px solid rgba(82, 199, 247, 0.4); background: #091d33; font-size: 1.55rem; cursor: pointer; color: #fff; }
+      .cell.on { background: #2d1b4e; border-color: #ff7a88; box-shadow: 0 0 14px rgba(255, 122, 136, 0.5); }
+
+      .snitch-arena { position: relative; width: 100%; height: 185px; border-radius: 12px; border: 2px solid rgba(245, 201, 107, 0.55); background: radial-gradient(circle at 50% 45%, #163759, #061321); overflow: hidden; margin: 0.4rem 0; }
+      .target-btn { position: absolute; border: 0; background: transparent; font-size: 1.9rem; cursor: pointer; transform: translate(-50%, -50%); transition: left 0.3s ease, top 0.3s ease; filter: drop-shadow(0 0 10px #ffd866); }
+
+      .meter-track { width: 100%; height: 22px; background: rgba(255,255,255,0.1); border-radius: 99px; position: relative; overflow: hidden; margin: 0.65rem 0; border: 1.5px solid rgba(255,255,255,0.22); }
+      .meter-zone { position: absolute; top: 0; bottom: 0; background: rgba(82, 199, 247, 0.42); border-left: 2px solid #fff; border-right: 2px solid #fff; }
+      .meter-cursor { position: absolute; top: 0; bottom: 0; width: 8px; background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+
+      .hp-row { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 800; margin-bottom: 0.22rem; }
+      .hp-bar-outer { width: 100%; height: 13px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; border: 1px solid rgba(255,255,255,0.2); margin-bottom: 0.6rem; }
+      .hp-fill { height: 100%; transition: width 0.25s ease; }
+      .hp-boss { background: linear-gradient(90deg, #ff4757, #ff9f43); }
+      .hp-hero { background: linear-gradient(90deg, #2ed573, #52c7f7); }
+      .boss-actions { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-top: 0.45rem; }
+
+      .crest-stage {
+        position: relative; width: 100%; height: 100%;
+        display: flex; align-items: center; justify-content: center;
+        background: radial-gradient(circle at 50% 45%, #163e6e, #071930 70%, #040c1a);
+      }
+      .crest-img {
+        width: min(220px, 52%); height: auto; object-fit: contain;
+        border-radius: 16px;
+        box-shadow: 0 0 36px rgba(82, 199, 247, 0.45), 0 0 14px rgba(205, 140, 82, 0.55);
+        animation: floatY 2.8s ease-in-out infinite alternate;
+      }
+
+      .float { animation: floatY 2.8s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+      @keyframes floatY { from { transform: translateY(-4px); } to { transform: translateY(6px); } }
+      .twinkle { animation: tw 1.9s ease-in-out infinite alternate; }
+      @keyframes tw { from { opacity: 0.35; } to { opacity: 1; } }
+      .shake { animation: shk 0.32s ease; }
+      @keyframes shk { 20% { transform: translate(-8px, 2px); } 50% { transform: translate(8px, -3px); } 80% { transform: translate(-4px, 1px); } }
+
+      .raven-card { background: linear-gradient(160deg, #0d2b4f, #07172b); border: 2px solid var(--bronze); border-radius: 18px; padding: 1rem; margin: 0.65rem 0 0.9rem; box-shadow: 0 0 32px rgba(82, 199, 247, 0.25), inset 0 0 24px rgba(0, 0, 0, 0.45); }
+      .raven-msg { font-family: var(--hf); font-size: 1.06rem; color: #ffe6a3; margin: 0.45rem 0 0.25rem; line-height: 1.4; }
+    </style>
+  </head>
+  <body>
+    <div id="bg" class="sc-train"></div>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div id="flash" aria-hidden="true"></div>
+    <div id="curtain" aria-hidden="true"></div>
+
+    <div class="hud">
+      <div class="hud-left">
+        <div class="pill" id="chapPill">Intro</div>
+        <div class="pill" id="scorePill">Magic: 0</div>
+      </div>
+      <div class="hud-right">
+        <button class="pill" id="musicBtn" type="button">🎵 Ambience: Off</button>
+        <button class="pill" id="muteBtn" type="button">🔊</button>
+      </div>
+    </div>
+
+    <main>
+      <section id="s-intro" class="scr on">
+        <div class="cinema">
+          <div class="cinema-tag">11 Chapters • 11 Unique Mini-Games</div>
+          <img src="media/intro.jpg" alt="Hogwarts Express crossing the snowy viaduct"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <svg style="display:none" viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
+            <rect width="640" height="360" fill="#061729" />
+            <text x="320" y="190" text-anchor="middle" font-size="64">⚡</text>
+          </svg>
+        </div>
+        <div class="panel">
+          <div class="eyebrow">Ravenclaw Christmas Special • 11 Chapters</div>
+          <h1>The Midnight Express</h1>
+          <p>
+            Every chapter features a <strong>unique mini-game</strong>, cinematic media,
+            a <strong>Boss Battle</strong>, and a <strong>Ravenclaw Christmas Crest</strong> finale.
+          </p>
+          <button class="btn" id="startBtn">Start Chapter 1 (Music On) →</button>
+        </div>
+      </section>
+
+      <section id="s-chap" class="scr">
+        <div class="cinema" id="cCinema"></div>
+        <div class="panel">
+          <div class="prog-wrap"><div class="prog-bar" id="progBar" style="width:9%"></div></div>
+          <div class="eyebrow" id="cEye"></div>
+          <h2 id="cTitle"></h2>
+          <p id="cBody"></p>
+          <div id="cInteractive"></div>
+        </div>
+      </section>
+
+      <section id="s-end" class="scr">
+        <div class="cinema">
+          <div class="cinema-tag">Finale • Wit Beyond Measure</div>
+          <div class="crest-stage">
+            <img class="crest-img" src="media/ravenclaw-crest.jpg" alt="Ravenclaw Crest"
+                 onerror="this.outerHTML='<div style=&quot;font-family:Cinzel,serif;font-size:2rem;color:#ffe6a3&quot;>RAVENCLAW</div>';" />
+          </div>
+        </div>
+        <div class="panel">
+          <div class="eyebrow">Victory • All 11 Unique Mini-Games Cleared</div>
+          <h1>Merry Christmas!</h1>
+          <div class="raven-card">
+            <div style="font-size:0.78rem; letter-spacing:0.14em; color:var(--accent); font-weight:800; text-transform:uppercase;">
+              House Ravenclaw • Wit Beyond Measure
+            </div>
+            <div class="raven-msg" id="secretText"></div>
+            <div style="font-size:0.86rem; color:var(--muted); margin-top:0.35rem" id="finalStats"></div>
+          </div>
+          <button class="btn" id="replayBtn">Play Again</button>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      // ✏️ EDIT HER PERSONAL CHRISTMAS MESSAGE HERE:
+      const CHRISTMAS_MESSAGE =
+        "Merry Christmas to the smartest, coolest Ravenclaw ever. Here’s to a year full of magic, adventure, and big wins. 💙";
+
+      const SCENE_MEDIA = {
+        0: "media/ch1.jpg",
+        1: "media/ch2.jpg",
+        2: "media/ch3.jpg",
+        3: "media/ch4.jpg",
+        4: "media/ch5.jpg",
+        5: "media/ch6.jpg",
+        6: "media/ch7.jpg",
+        7: "media/ch8.jpg",
+        8: "media/ch9.jpg",
+        9: "media/ch10-boss.jpg",
+        10: "media/ch11.jpg",
+      };
+
+      const $ = (id) => document.getElementById(id);
+      let AC, muted = false, magic = 0;
+
+      // ---------- Dark Ambient Music ----------
+      let ambOn = false, ambGain = null, ambNodes = [], ambTimer = null;
+      function startAmbience() {
+        if (ambOn) return;
+        try {
+          AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+          if (AC.state === "suspended") AC.resume();
+          ambGain = AC.createGain(); ambGain.gain.value = 0.001;
+          ambGain.connect(AC.destination);
+          ambGain.gain.linearRampToValueAtTime(0.14, AC.currentTime + 2);
+          const lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 330; lp.connect(ambGain);
+          [73.42, 110.0, 146.83].forEach((f, i) => {
+            const o = AC.createOscillator(), g = AC.createGain();
+            o.type = i === 0 ? "sine" : "triangle"; o.frequency.value = f;
+            o.detune.value = i === 1 ? -6 : i === 2 ? 7 : 0;
+            g.gain.value = i === 0 ? 0.55 : 0.22;
+            o.connect(g); g.connect(lp); o.start(); ambNodes.push(o);
+          });
+          const notes = [293.66, 329.63, 349.23, 440, 523.25, 587.33];
+          ambTimer = setInterval(() => {
+            if (!ambOn || muted) return;
+            const o = AC.createOscillator(), g = AC.createGain();
+            o.type = "sine"; o.frequency.value = notes[Math.floor(Math.random() * notes.length)];
+            g.gain.value = 0.001; o.connect(g); g.connect(ambGain);
+            const t = AC.currentTime;
+            g.gain.linearRampToValueAtTime(0.11, t + 0.08);
+            g.gain.exponentialRampToValueAtTime(0.0008, t + 3);
+            o.start(t); o.stop(t + 3.1);
+          }, 2500);
+          ambOn = true; $("musicBtn").textContent = "🎵 Ambience: On"; $("musicBtn").classList.add("active");
+        } catch (e) {}
+      }
+      function stopAmbience() {
+        ambOn = false; clearInterval(ambTimer);
+        if (ambGain && AC) ambGain.gain.linearRampToValueAtTime(0.0001, AC.currentTime + 0.4);
+        setTimeout(() => { ambNodes.forEach(o => { try { o.stop(); } catch (e) {} }); ambNodes = []; }, 450);
+        $("musicBtn").textContent = "🎵 Ambience: Off"; $("musicBtn").classList.remove("active");
+      }
+      $("musicBtn").onclick = () => ambOn ? stopAmbience() : startAmbience();
+      $("muteBtn").onclick = () => {
+        muted = !muted; $("muteBtn").textContent = muted ? "🔇" : "🔊";
+        if (ambGain && AC) ambGain.gain.value = muted ? 0 : (ambOn ? 0.14 : 0);
+      };
+      function tone(f, ms) {
+        if (muted) return;
+        try {
+          AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+          const o = AC.createOscillator(), g = AC.createGain();
+          o.type = "triangle"; o.frequency.value = f; g.gain.value = 0.05;
+          o.connect(g); g.connect(AC.destination); o.start();
+          g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + ms / 1000);
+          o.stop(AC.currentTime + ms / 1000);
+        } catch (e) {}
+      }
+      function flashScreen() { $("flash").classList.add("on"); setTimeout(() => $("flash").classList.remove("on"), 120); }
+      function addMagic(n) { magic += n; $("scorePill").textContent = "Magic: " + magic; }
+
+      // Snow & Sparkles
+      const fx = $("fx"), fctx = fx.getContext("2d");
+      let flakes = [], sparks = [];
+      function resizeFx() {
+        fx.width = innerWidth; fx.height = innerHeight;
+        flakes = Array.from({ length: 65 }, () => ({ x: Math.random() * fx.width, y: Math.random() * fx.height, r: 1.2 + Math.random() * 2.2, vy: 0.55 + Math.random() * 1.1, vx: -0.4 + Math.random() * 0.8 }));
+      }
+      function burst(x, y, col = "#52c7f7", n = 26) {
+        for (let i = 0; i < n; i++) {
+          const a = Math.random() * Math.PI * 2, s = 1.6 + Math.random() * 4.5;
+          sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1, life: 1, col, r: 2 + Math.random() * 3 });
+        }
+      }
+      function drawFx() {
+        fctx.clearRect(0, 0, fx.width, fx.height);
+        fctx.fillStyle = "rgba(235, 248, 255, 0.7)";
+        for (const f of flakes) {
+          fctx.beginPath(); fctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); fctx.fill();
+          f.y += f.vy; f.x += f.vx;
+          if (f.y > fx.height + 6) { f.y = -6; f.x = Math.random() * fx.width; }
+        }
+        sparks = sparks.filter(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.life -= 0.025;
+          if (p.life <= 0) return false;
+          fctx.globalAlpha = p.life; fctx.fillStyle = p.col;
+          fctx.beginPath(); fctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); fctx.fill();
+          fctx.globalAlpha = 1; return true;
+        });
+        requestAnimationFrame(drawFx);
+      }
+      addEventListener("resize", resizeFx); resizeFx(); drawFx();
+
+      const renderVisual = (idx, emoji, label) => {
+        const src = SCENE_MEDIA[idx];
+        if (src) {
+          if (/\.(mp4|webm|mov)$/i.test(src)) {
+            return `<div class="cinema-tag">${label}</div><video src="${src}" autoplay loop muted playsinline></video>`;
+          }
+          return `<div class="cinema-tag">${label}</div><img src="${src}" alt="${label}" onerror="this.outerHTML='<div style=\'display:flex;height:100%;align-items:center;justify-content:center;font-size:4rem\'>${emoji}</div>';">`;
+        }
+        return `<div class="cinema-tag">${label}</div><div style="display:flex;height:100%;align-items:center;justify-content:center;font-size:4rem">${emoji}</div>`;
+      };
+
+      const CHAPTERS = [
+        { bg: "sc-train", em: "🚂", label: "Ch 1 • Frozen Train", eye: "Chapter 1 of 11",
+          title: "The Express slams to a halt.", body: "Ice seals the door shut. Pick your move, then break free.",
+          choices: [["⚡","Draw your wand and inspect the frost."],["🌙","Cast Lumos Maxima to light the carriage."],["🛡️","Shield the compartment door."],["🍫","Grab the chocolate frogs just in case."]],
+          mg: "mash", mgTitle: "Ice Breaker: Tap 12× to Shatter the Frost!" },
+
+        { bg: "sc-duel", em: "🔐", label: "Ch 2 • Locked Seal", eye: "Chapter 2 of 11",
+          title: "A glowing rune seal blocks the way.", body: "Echo the magical sequence to open the door.",
+          choices: [["📖","Study the etched runes for patterns."],["🪄","Pulse the lock with a gentle charm."],["👂","Listen for the pitch of each rune."]],
+          mg: "runes", mgTitle: "Rune Memory: Echo the 3 Glowing Runes" },
+
+        { bg: "sc-duel", em: "🪄", label: "Ch 3 • Corridor Ambush", eye: "Chapter 3 of 11",
+          title: "Shadow wisps flood the corridor!", body: "Harry takes the center while you clear the 3×3 ambush.",
+          choices: [["🔥","Launch a flare spell down the aisle."],["❄️","Freeze the floor to slow them."],["⚡","Aim a stunning bolt at the largest wisp."],["🤝","Cross beams for a duo blast."]],
+          mg: "whack", mgTitle: "Wisp Ambush: Tap 5 Shadow Wisps on the Grid!" },
+
+        { bg: "sc-train", em: "🌨️", label: "Ch 4 • Train Roof", eye: "Chapter 4 of 11",
+          title: "Climb onto the howling roof!", body: "Stop the cursor inside the blue wind-pocket to keep your balance.",
+          choices: [["🏃","Sprint low along the ridge."],["✨","Use a cushion charm on the ice."],["🪝","Anchor yourself with a silver rope."],["🌬️","Raise a wind shield."]],
+          mg: "timing", mgTitle: "Roof Balance: Lock the Bar in the Blue Zone!" },
+
+        { bg: "sc-forest", em: "🦌", label: "Ch 5 • Forbidden Forest", eye: "Chapter 5 of 11",
+          title: "Find the matching Patronus symbols.", body: "Flip and pair all 4 hidden forest symbols to reveal the path.",
+          choices: [["🐾","Follow the silver hoofprints."],["🔊","Send a small guiding spark."],["🧭","Navigate by the winter stars."],["🔥","Keep a floating warm flame beside you."]],
+          mg: "pairs", mgTitle: "Forest Match: Find All 4 Symbol Pairs!" },
+
+        { bg: "sc-forest", em: "✨", label: "Ch 6 • Patronus Charge", eye: "Chapter 6 of 11",
+          title: "Charge your wand with silver light.", body: "Drag left/right to catch 8 sparks and dodge the dark frost.",
+          choices: [["💭","Focus on your happiest memory."],["🎵","Steady your breath and wand hand."],["💙","Channel pure Ravenclaw focus."]],
+          mg: "catch", mgTitle: "Spark Catcher: Catch 8 ✨ (Dodge 🧊)" },
+
+        { bg: "sc-duel", em: "🌉", label: "Ch 7 • Spell Scramble", eye: "Chapter 7 of 11",
+          title: "Unscramble the bridge-repair spell!", body: "Tap the letters in order to spell REPARO before the planks fall.",
+          choices: [["🚀","Run and shout the incantation."],["🪝","Anchor the loose boards first."],["🧱","Reconstruct the archway stone by stone."],["⚡","Supercharge the wand tip."]],
+          mg: "scramble", mgTitle: "Spell Scramble: Build the Word REPARO" },
+
+        { bg: "sc-duel", em: "🟡", label: "Ch 8 • Courtyard Gate", eye: "Chapter 8 of 11",
+          title: "Catch the Golden Snitch!", body: "The winged key darts around the courtyard—snag it 3 times.",
+          choices: [["👀","Track its wing shimmer."],["💨","Cut off its path by the arch."],["🎯","Tug it slightly with Accio."],["🌀","Predict its zigzag."]],
+          mg: "snitch", mgTitle: "Seeker Reflex: Catch the Snitch 3 Times!" },
+
+        { bg: "sc-train", em: "🏰", label: "Ch 9 • Ravenclaw Riddle", eye: "Chapter 9 of 11",
+          title: "The Great Hall doors demand wit.", body: "Answer the bronze eagle knocker’s riddle to enter the Boss arena.",
+          choices: [["🦅","Accept the knocker's challenge."],["📜","Think carefully—wit beyond measure."],["⚡","Ready your wand right behind the answer."],["🤝","Compare guesses with Harry."]],
+          mg: "riddle", mgTitle: "Ravenclaw Knocker: Solve the Riddle!" },
+
+        { bg: "sc-boss", em: "👑", label: "Ch 10 • BOSS BATTLE", eye: "Chapter 10 of 11 • Final Duel",
+          title: "Defeat the Frost Dementor King!", body: "Strike with spells, shield with Protego, and shatter his crown.",
+          choices: [["⚡","Open with a Stupefy barrage."],["✨","Lead with Expecto Patronum."],["🛡️","Start defensive with Protego."]],
+          mg: "boss", mgTitle: "Boss Battle: Frost Dementor King" },
+
+        { bg: "sc-raven", em: "🦅", label: "Ch 11 • Constellation Seal", eye: "Chapter 11 of 11 • Finale",
+          title: "Connect the 4 Ravenclaw stars!", body: "Tap stars 1 → 2 → 3 → 4 in order to light up the Christmas Crest.",
+          choices: [["💙","Trace the bronze outline."],["❄️","Awaken the winter sky."],["🦅","Reveal the Ravenclaw Crest."]],
+          mg: "stars", mgTitle: "Constellation: Tap Stars 1 → 2 → 3 → 4!" }
+      ];
+
+      function switchScreen(id, bg) {
+        $("curtain").classList.add("on");
+        setTimeout(() => {
+          document.querySelectorAll(".scr").forEach(s => s.classList.toggle("on", s.id === id));
+          $("bg").className = bg || "sc-train";
+          $("curtain").classList.remove("on");
+          scrollTo({ top: 0, behavior: "instant" });
+        }, 240);
+      }
+
+      function renderChapter(i) {
+        if (i >= CHAPTERS.length) return showEnding();
+        const ch = CHAPTERS[i];
+        $("chapPill").textContent = `Ch ${i + 1}/11`;
+        $("progBar").style.width = `${Math.round(((i + 1) / CHAPTERS.length) * 100)}%`;
+        $("cCinema").innerHTML = renderVisual(i, ch.em, ch.label);
+        $("cEye").textContent = ch.eye;
+        $("cTitle").textContent = ch.title;
+        $("cBody").textContent = ch.body;
+
+        const box = $("cInteractive");
+        box.innerHTML = "";
+        const wrap = document.createElement("div"); wrap.className = "choices";
+        ch.choices.forEach(([ic, txt]) => {
+          const b = document.createElement("button"); b.className = "choice";
+          b.innerHTML = `<span class="ic">${ic}</span><span>${txt}</span>`;
+          b.onclick = (e) => {
+            addMagic(15); burst(e.clientX, e.clientY, "#52c7f7", 18); tone(540, 85);
+            launchMiniGame(i, ch, box);
+          };
+          wrap.appendChild(b);
+        });
+        box.appendChild(wrap);
+        switchScreen("s-chap", ch.bg);
+      }
+
+      function launchMiniGame(i, ch, box) {
+        const done = () => { addMagic(25); flashScreen(); tone(800, 220); setTimeout(() => renderChapter(i + 1), 420); };
+        box.innerHTML = `<div class="mg-box"><div class="mg-label">${ch.mgTitle}</div><div id="mgArea"></div></div>`;
+        const area = $("mgArea");
+
+        if (ch.mg === "mash") {
+          let taps = 0, need = 12;
+          area.innerHTML = `<div class="hp-bar-outer"><div class="hp-fill hp-hero" id="mBar" style="width:0%"></div></div>
+            <button class="btn blue" id="mBtn">⚡ Shatter! (0/12)</button>`;
+          $("mBtn").onclick = (e) => {
+            taps++; addMagic(3); tone(380 + taps * 28, 70); burst(e.clientX, e.clientY, "#52c7f7", 12);
+            $("mBar").style.width = `${Math.min(100, (taps / need) * 100)}%`;
+            $("mBtn").textContent = `⚡ Shatter! (${taps}/${need})`;
+            if (taps >= need) done();
+          };
+        } else if (ch.mg === "runes") {
+          area.innerHTML = `<p id="rMsg" style="color:var(--gold);font-weight:800;margin-bottom:0.4rem">Tap "Show Sequence"</p>
+            <div class="rune-pad">
+              <button class="rune" data-r="0"><span>⚡</span>Strike</button>
+              <button class="rune" data-r="1"><span>🌙</span>Lumos</button>
+              <button class="rune" data-r="2"><span>🔥</span>Incendio</button>
+              <button class="rune" data-r="3"><span>❄️</span>Glacius</button>
+            </div><button class="btn blue" id="rStart">Show Sequence</button>`;
+          let seq = [], useq = [], lock = true;
+          $("rStart").onclick = () => {
+            lock = true; useq = []; seq = [0,1,2,3].sort(() => Math.random() - 0.5).slice(0, 3);
+            $("rMsg").textContent = "Watch closely…";
+            seq.forEach((r, idx) => setTimeout(() => {
+              const el = area.querySelector(`.rune[data-r="${r}"]`);
+              el.classList.add("glow"); tone(340 + r * 95, 130);
+              setTimeout(() => el.classList.remove("glow"), 360);
+              if (idx === seq.length - 1) setTimeout(() => { lock = false; $("rMsg").textContent = "Your turn!"; }, 400);
+            }, 500 * (idx + 1)));
+          };
+          area.querySelectorAll(".rune").forEach(btn => btn.onclick = (e) => {
+            if (lock) return; const r = Number(btn.dataset.r);
+            btn.classList.add("glow"); setTimeout(() => btn.classList.remove("glow"), 180);
+            tone(340 + r * 95, 80); burst(e.clientX, e.clientY, "#52c7f7", 12); useq.push(r);
+            if (useq[useq.length - 1] !== seq[useq.length - 1]) { $("rMsg").textContent = "Wrong rune—try again!"; tone(140, 200); useq = []; return; }
+            if (useq.length === seq.length) { lock = true; done(); }
+          });
+        } else if (ch.mg === "whack") {
+          area.innerHTML = `<div class="grid-3" id="wGrid">${Array.from({length:9},(_,k)=>`<button class="cell" data-k="${k}"></button>`).join("")}</div>
+            <div style="font-weight:800;color:var(--gold)" id="wS">Banished: 0/5</div>`;
+          let hits = 0, active = -1;
+          const cells = area.querySelectorAll(".cell");
+          const pop = () => {
+            cells.forEach(c => { c.classList.remove("on"); c.textContent = ""; });
+            active = Math.floor(Math.random() * 9);
+            cells[active].classList.add("on"); cells[active].textContent = "🌫️";
+          };
+          pop(); const tm = setInterval(pop, 900);
+          cells.forEach((c, idx) => c.onclick = (e) => {
+            if (idx === active) {
+              hits++; addMagic(8); burst(e.clientX, e.clientY, "#ff7a88", 16); tone(640, 90);
+              $("wS").textContent = `Banished: ${hits}/5`;
+              if (hits >= 5) { clearInterval(tm); done(); } else pop();
+            }
+          });
+        } else if (ch.mg === "timing") {
+          area.innerHTML = `<div class="meter-track"><div class="meter-zone" style="left:38%;width:24%"></div><div class="meter-cursor" id="mCur" style="left:0%"></div></div>
+            <button class="btn blue" id="tStop">LOCK IN!</button><p id="tMsg" style="margin:0.4rem 0 0;font-weight:800;color:var(--gold)"></p>`;
+          let pos = 0, dir = 1, active = true;
+          const tick = () => { if (!active) return; pos += dir * 2.2; if (pos >= 97) dir = -1; if (pos <= 0) dir = 1; $("mCur").style.left = pos + "%"; requestAnimationFrame(tick); };
+          tick();
+          $("tStop").onclick = () => {
+            if (!active) return;
+            if (pos >= 36 && pos <= 62) { active = false; $("tMsg").textContent = "PERFECT!"; done(); }
+            else { tone(160, 150); $("tMsg").textContent = "Missed! Tap inside the blue zone!"; }
+          };
+        } else if (ch.mg === "pairs") {
+          const syms = ["🦌","❄️","🦅","✨"];
+          const deck = [...syms, ...syms].sort(() => Math.random() - 0.5);
+          area.innerHTML = `<div class="mem-grid">${deck.map((s, idx)=>`<button class="mem-card" data-i="${idx}" data-s="${s}">?</button>`).join("")}</div>`;
+          let first = null, lock = false, matched = 0;
+          area.querySelectorAll(".mem-card").forEach(card => card.onclick = () => {
+            if (lock || card.classList.contains("open") || card.classList.contains("done")) return;
+            card.classList.add("open"); card.textContent = card.dataset.s; tone(460, 70);
+            if (!first) { first = card; return; }
+            if (first.dataset.s === card.dataset.s) {
+              first.classList.add("done"); card.classList.add("done"); matched++; addMagic(10); tone(700, 110); first = null;
+              if (matched === 4) done();
+            } else {
+              lock = true; tone(170, 130);
+              setTimeout(() => { first.classList.remove("open"); card.classList.remove("open"); first.textContent = "?"; card.textContent = "?"; first = null; lock = false; }, 550);
+            }
+          });
+        } else if (ch.mg === "catch") {
+          area.innerHTML = `<canvas id="mg2" class="game-canvas"></canvas><div style="font-weight:800;color:var(--accent)" id="mg2S">Sparks: 0/8</div>`;
+          const c = $("mg2"); c.width = c.clientWidth || 500; c.height = 195;
+          let run = true, sc = 0, px = c.width / 2, items = [];
+          const mv = (e) => { const r = c.getBoundingClientRect(); px = Math.max(24, Math.min(c.width - 24, (e.clientX - r.left) * (c.width / r.width))); };
+          c.onpointermove = mv; c.onpointerdown = mv;
+          (function loop() {
+            if (!run) return; const ctx = c.getContext("2d"); ctx.clearRect(0, 0, c.width, c.height);
+            if (Math.random() < 0.068) items.push({ x: 24 + Math.random() * (c.width - 48), y: -16, vy: 2.5 + Math.random() * 1.6, bad: Math.random() < 0.22 });
+            items = items.filter(it => {
+              it.y += it.vy; ctx.font = "24px serif"; ctx.textAlign = "center"; ctx.fillText(it.bad ? "🧊" : "✨", it.x, it.y);
+              if (it.y > c.height - 42 && it.y < c.height - 6 && Math.abs(it.x - px) < 34) {
+                if (it.bad) { sc = Math.max(0, sc - 1); tone(150, 120); } else { sc++; addMagic(5); tone(640, 75); }
+                $("mg2S").textContent = `Sparks: ${sc}/8`;
+                if (sc >= 8) { run = false; done(); } return false;
+              }
+              return it.y < c.height + 24;
+            });
+            ctx.font = "30px serif"; ctx.textAlign = "center"; ctx.fillText("🪄", px, c.height - 14);
+            requestAnimationFrame(loop);
+          })();
+        } else if (ch.mg === "scramble") {
+          const target = "REPARO";
+          const letters = ["P","O","R","E","R","A"];
+          let built = "";
+          area.innerHTML = `<div style="font-family:var(--hf);font-size:1.45rem;letter-spacing:0.2em;color:var(--gold);min-height:2rem" id="scOut">_ _ _ _ _ _</div>
+            <div class="letter-row">${letters.map(l=>`<button class="tile">${l}</button>`).join("")}</div>
+            <button class="btn" id="scReset" style="padding:0.4rem 0.9rem;font-size:0.8rem">Reset</button>`;
+          const upd = () => $("scOut").textContent = built.padEnd(6, "_").split("").join(" ");
+          const tiles = area.querySelectorAll(".tile");
+          tiles.forEach(t => t.onclick = () => {
+            t.disabled = true; built += t.textContent; tone(460, 70); upd();
+            if (built.length === 6) {
+              if (built === target) done();
+              else { tone(150, 180); built = ""; tiles.forEach(x => x.disabled = false); upd(); }
+            }
+          });
+          $("scReset").onclick = () => { built = ""; tiles.forEach(x => x.disabled = false); upd(); };
+        } else if (ch.mg === "snitch") {
+          area.innerHTML = `<div class="snitch-arena"><button class="target-btn" id="tBtn" type="button">🟡</button></div>
+            <div style="font-weight:800;color:var(--gold)" id="tScore">Caught: 0/3</div>`;
+          let hits = 0;
+          const mv = () => { $("tBtn").style.left = (15 + Math.random() * 70) + "%"; $("tBtn").style.top = (20 + Math.random() * 60) + "%"; };
+          mv(); const tm = setInterval(mv, 950);
+          $("tBtn").onclick = (e) => {
+            hits++; addMagic(12); burst(e.clientX, e.clientY, "#ffd866", 20); tone(740, 100);
+            $("tScore").textContent = `Caught: ${hits}/3`;
+            if (hits >= 3) { clearInterval(tm); done(); } else mv();
+          };
+        } else if (ch.mg === "riddle") {
+          area.innerHTML = `<p style="font-style:italic;color:#ffe6a3;font-size:0.98rem">“I have no wings, yet I can fly. I have no eyes, yet I can cry. Whenever I go, darkness flies.”</p>
+            <div class="choices">
+              <button class="choice rAns" data-ok="0"><span class="ic">🦉</span>An Owl</button>
+              <button class="choice rAns" data-ok="1"><span class="ic">☁️</span>A Cloud</button>
+              <button class="choice rAns" data-ok="0"><span class="ic">⚡</span>A Spell</button>
+            </div><p id="ridMsg" style="color:var(--crimson);font-weight:800;margin:0.4rem 0 0"></p>`;
+          area.querySelectorAll(".rAns").forEach(b => b.onclick = () => {
+            if (b.dataset.ok === "1") done();
+            else { tone(160, 160); $("ridMsg").textContent = "The bronze eagle shakes its head—try again!"; }
+          });
+        } else if (ch.mg === "boss") {
+          let bossHP = 100, heroHP = 100;
+          area.innerHTML = `
+            <div class="hp-row"><span style="color:#ff9f43">Frost Dementor King</span><span id="bHpTxt">100/100</span></div>
+            <div class="hp-bar-outer"><div class="hp-fill hp-boss" id="bHpBar" style="width:100%"></div></div>
+            <div class="hp-row"><span style="color:#52c7f7">You &amp; Harry</span><span id="hHpTxt">100/100</span></div>
+            <div class="hp-bar-outer"><div class="hp-fill hp-hero" id="hHpBar" style="width:100%"></div></div>
+            <p id="bossLog" style="font-weight:800;color:var(--gold);min-height:1.3em">Choose your spell!</p>
+            <div class="boss-actions">
+              <button class="btn crimson" id="sp1">⚡ Stupefy (-22)</button>
+              <button class="btn blue" id="sp2">✨ Patronus (-30)</button>
+              <button class="btn" id="sp3">🛡️ Protego (+25 HP)</button>
+            </div>`;
+          const act = (dmg, heal, txt, col) => {
+            if (bossHP <= 0) return;
+            bossHP = Math.max(0, bossHP - dmg); heroHP = Math.min(100, heroHP + heal);
+            if (bossHP > 0) heroHP = Math.max(15, heroHP - (heal > 0 ? 5 : 14));
+            $("bHpTxt").textContent = `${bossHP}/100`; $("bHpBar").style.width = `${bossHP}%`;
+            $("hHpTxt").textContent = `${heroHP}/100`; $("hHpBar").style.width = `${heroHP}%`;
+            $("bossLog").textContent = txt; tone(dmg > 0 ? 480 : 660, 120); addMagic(10);
+            burst(innerWidth / 2, innerHeight * 0.35, col, 26);
+            $("cCinema").classList.remove("shake"); void $("cCinema").offsetWidth; $("cCinema").classList.add("shake");
+            if (bossHP <= 0) { $("bossLog").textContent = "BOSS DEFEATED!"; addMagic(100); done(); }
+          };
+          $("sp1").onclick = () => act(22, 0, "Stupefy hits! The King staggers!", "#ff7a88");
+          $("sp2").onclick = () => act(30, 0, "Expecto Patronum! Massive silver blast!", "#52c7f7");
+          $("sp3").onclick = () => act(0, 25, "Protego blocks the chill (+25 HP)!", "#2ed573");
+        } else if (ch.mg === "stars") {
+          let next = 1;
+          area.innerHTML = `<div class="snitch-arena">
+            <button class="target-btn stBtn" data-n="1" style="left:22%;top:32%">⭐1</button>
+            <button class="target-btn stBtn" data-n="2" style="left:50%;top:22%">⭐2</button>
+            <button class="target-btn stBtn" data-n="3" style="left:78%;top:42%">⭐3</button>
+            <button class="target-btn stBtn" data-n="4" style="left:52%;top:72%">⭐4</button>
+          </div><div style="font-weight:800;color:var(--gold)" id="stS">Next Star: 1</div>`;
+          area.querySelectorAll(".stBtn").forEach(b => b.onclick = (e) => {
+            if (Number(b.dataset.n) === next) {
+              b.textContent = "✨"; b.disabled = true; burst(e.clientX, e.clientY, "#52c7f7", 20); tone(500 + next * 90, 110);
+              next++; $("stS").textContent = next <= 4 ? `Next Star: ${next}` : "Crest Unlocked!";
+              if (next > 4) done();
+            } else tone(160, 120);
+          });
+        }
+      }
+
+      function showEnding() {
+        $("chapPill").textContent = "Complete";
+        $("secretText").textContent = CHRISTMAS_MESSAGE;
+        $("finalStats").textContent = `All 11 Chapters & Unique Mini-Games Cleared • Final Magic Score: ${magic}`;
+        burst(innerWidth / 2, innerHeight * 0.32, "#52c7f7", 55);
+        burst(innerWidth / 2, innerHeight * 0.36, "#f5c96b", 40);
+        switchScreen("s-end", "sc-raven");
+      }
+
+      $("startBtn").onclick = (e) => { magic = 0; $("scorePill").textContent = "Magic: 0"; startAmbience(); burst(e.clientX, e.clientY, "#52c7f7", 30); tone(520, 120); renderChapter(0); };
+      $("replayBtn").onclick = () => switchScreen("s-intro", "sc-train");
+    </script>
+  </body>
+</html>
