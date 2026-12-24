@@ -1,0 +1,2216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>The Midnight Express — 3D</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --accent: #52c7f7;
+      --bronze: #cd8c52;
+      --gold: #f5c96b;
+      --emerald: #2ed573;
+      --crimson: #e04f5f;
+      --bg: #040d17;
+      --glass: rgba(5, 14, 26, 0.78);
+      --hf: "Cinzel", Georgia, serif;
+      --df: "Cinzel Decorative", "Cinzel", Georgia, serif;
+      --bf: "Nunito", system-ui, sans-serif;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: var(--bg);
+      font-family: var(--bf); color: #f4f7fb;
+    }
+    #glCanvas {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      display: block; z-index: 0; cursor: pointer; touch-action: none;
+    }
+    #flash {
+      position: fixed; inset: 0; z-index: 25; pointer-events: none;
+      background: radial-gradient(circle, rgba(210, 245, 255, 0.85), rgba(82, 199, 247, 0.2));
+      opacity: 0; transition: opacity 0.14s ease;
+    }
+    #flash.on { opacity: 0.65; }
+
+    /* Top Minimal Floating Glass HUD */
+    .hud {
+      position: fixed; top: env(safe-area-inset-top, 12px); left: 12px; right: 12px;
+      z-index: 15; display: flex; justify-content: space-between; align-items: center;
+      pointer-events: none; gap: 8px;
+    }
+    .hud-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .pill {
+      pointer-events: auto; background: var(--glass);
+      border: 1px solid rgba(82, 199, 247, 0.45); border-radius: 999px;
+      padding: 6px 14px; font-size: 0.78rem; font-weight: 800; color: var(--gold);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+    button.pill { cursor: pointer; color: #f4f7fb; font-family: var(--bf); transition: all 0.15s; }
+    button.pill:hover { border-color: var(--accent); transform: translateY(-1px); }
+    button.pill.active { border-color: var(--accent); color: var(--accent); }
+    button.pill.gold { border-color: var(--gold); color: var(--gold); }
+    button.pill.gold:hover { background: rgba(245, 201, 107, 0.18); border-color: var(--gold); }
+
+    /* Top-Center Status / Boss HP Bar */
+    #statusBar {
+      position: fixed; top: 58px; left: 50%; transform: translateX(-50%);
+      z-index: 15; display: none; flex-direction: column; align-items: center; gap: 4px;
+      background: var(--glass); border: 1px solid rgba(245, 201, 107, 0.55);
+      border-radius: 14px; padding: 7px 16px; backdrop-filter: blur(10px);
+      min-width: 240px; max-width: 92vw; pointer-events: none;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+    }
+    #statusBar.on { display: flex; }
+    #statusLabel { font-size: 0.78rem; font-weight: 800; color: var(--gold); letter-spacing: 0.06em; text-transform: uppercase; text-align: center; }
+    .hp-wrap { width: 100%; height: 8px; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; }
+    .hp-fill { height: 100%; transition: width 0.22s ease; }
+    .hp-boss { background: linear-gradient(90deg, #e04f5f, #f5c96b); }
+    .hp-hero { background: linear-gradient(90deg, #2ed573, #52c7f7); }
+    .hp-row { width: 100%; display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 800; color: #dbe8f5; }
+
+    /* Proximity Prompt above bottom bar */
+    #proxPrompt {
+      position: fixed; bottom: 150px; left: 50%; transform: translateX(-50%);
+      z-index: 14; display: none; pointer-events: auto; cursor: pointer;
+      background: linear-gradient(135deg, rgba(16, 48, 82, 0.92), rgba(8, 22, 42, 0.92));
+      border: 1.5px solid var(--gold); border-radius: 999px;
+      padding: 8px 20px; font-family: var(--hf); font-size: 0.86rem; font-weight: 800;
+      color: var(--gold); box-shadow: 0 0 22px rgba(245, 201, 107, 0.35);
+      animation: pulsePrompt 1.6s ease-in-out infinite; white-space: nowrap;
+      max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+    }
+    #proxPrompt.on { display: block; }
+    @keyframes pulsePrompt {
+      0%, 100% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.04); }
+    }
+    @media (max-width: 760px) {
+      #proxPrompt { bottom: 296px; font-size: 0.78rem; padding: 7px 14px; }
+    }
+
+    /* Bottom Floating Glass Bar */
+    #bottomBar {
+      position: fixed; bottom: env(safe-area-inset-bottom, 12px); left: 50%;
+      transform: translateX(-50%); z-index: 15;
+      width: min(760px, calc(100vw - 24px));
+      background: var(--glass); border: 1.5px solid rgba(205, 140, 82, 0.72);
+      border-radius: 20px; padding: 12px 16px 14px;
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 12px 38px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+    .eyebrow {
+      font-size: 0.68rem; font-weight: 800; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 2px;
+    }
+    h1.title {
+      font-family: var(--df); font-size: clamp(1.2rem, 3.8vw, 1.7rem);
+      margin: 0 0 4px; color: #fff; text-shadow: 0 0 16px rgba(82, 199, 247, 0.45);
+    }
+    h2.title {
+      font-family: var(--hf); font-size: clamp(1.02rem, 2.8vw, 1.25rem);
+      margin: 0 0 3px; color: #fff;
+    }
+    p.prompt {
+      margin: 0 0 8px; font-size: 0.85rem; color: #dbe8f5; line-height: 1.38;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+    .btn {
+      font-family: var(--hf); font-size: 0.8rem; font-weight: 800;
+      letter-spacing: 0.03em; color: #051321;
+      background: linear-gradient(180deg, #ffe299, #d99b38);
+      border: 0; border-radius: 10px; padding: 8px 14px; cursor: pointer;
+      box-shadow: 0 3px 0 #7a5010, 0 0 14px rgba(245, 201, 107, 0.3);
+      transition: transform 0.1s, filter 0.15s;
+    }
+    .btn:hover { filter: brightness(1.09); }
+    .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #7a5010; }
+    .btn.blue { background: linear-gradient(180deg, #7be0ff, #2594d4); box-shadow: 0 3px 0 #104b73; color: #04111d; }
+    .btn.crimson { background: linear-gradient(180deg, #ff7a88, #c92a3f); box-shadow: 0 3px 0 #6e101d; color: #fff; }
+    .btn.emerald { background: linear-gradient(180deg, #6bf2a0, #1eae57); box-shadow: 0 3px 0 #0d5c2b; color: #04111d; }
+    .btn.choice {
+      font-family: var(--bf); font-size: 0.78rem; font-weight: 700;
+      background: rgba(255, 255, 255, 0.08); color: #f4f7fb;
+      border: 1px solid rgba(82, 199, 247, 0.42); box-shadow: none; padding: 7px 12px;
+      text-align: left;
+    }
+    .btn.choice:hover { background: rgba(82, 199, 247, 0.22); border-color: var(--accent); }
+    .controls-hint {
+      margin-top: 6px; font-size: 0.72rem; color: #a7c5e3; letter-spacing: 0.03em;
+      min-height: 0.9em;
+    }
+
+    /* Mobile Touch D-Pad */
+    #dpad {
+      position: fixed; left: 16px; bottom: 138px; z-index: 16;
+      display: none; grid-template-columns: 42px 42px 42px; grid-template-rows: 42px 42px 42px;
+      gap: 4px; opacity: 0.85;
+    }
+    #dpad.on { display: grid; }
+    .dp-btn {
+      background: var(--glass); border: 1px solid rgba(82, 199, 247, 0.5);
+      border-radius: 10px; color: #fff; font-size: 1rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .dp-btn:active { background: rgba(82, 199, 247, 0.35); }
+    @media (min-width: 900px) {
+      #dpad.on { opacity: 0.55; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="glCanvas"></canvas>
+  <div id="flash"></div>
+
+  <!-- Top Minimal Floating Glass HUD -->
+  <div class="hud">
+    <div class="hud-group">
+      <div class="pill" id="clearedPill">0/11 Cleared</div>
+      <div class="pill" id="scorePill">Magic: 0</div>
+      <button class="pill gold" id="tpBtn" type="button" style="display:none">✨ Teleport to Next</button>
+    </div>
+    <div class="hud-group">
+      <button class="pill" id="musicBtn" type="button">🎵 Ambience: Off</button>
+      <button class="pill" id="muteBtn" type="button">🔊</button>
+    </div>
+  </div>
+
+  <!-- Floating Status / Boss HP Bar -->
+  <div id="statusBar">
+    <div id="statusLabel">Status</div>
+    <div id="statusExtra" style="width:100%"></div>
+  </div>
+
+  <!-- Proximity Interaction Prompt -->
+  <div id="proxPrompt">Press E or Click to Enter</div>
+
+  <!-- On-Screen Mobile D-Pad -->
+  <div id="dpad">
+    <div></div><div class="dp-btn" data-dir="up">▲</div><div></div>
+    <div class="dp-btn" data-dir="left">◀</div><div class="dp-btn" data-dir="act" style="color:#f5c96b">E</div><div class="dp-btn" data-dir="right">▶</div>
+    <div></div><div class="dp-btn" data-dir="down">▼</div><div></div>
+  </div>
+
+  <!-- Bottom Floating Glass Bar -->
+  <div id="bottomBar">
+    <div class="eyebrow" id="uiEye">Ravenclaw Christmas Special • 3D Interactive</div>
+    <h1 class="title" id="uiTitle">The Midnight Express</h1>
+    <p class="prompt" id="uiPrompt">Walk the mahogany-paneled train corridor, discover all 11 glowing chapter stations, defeat the Frost Dementor King, and unlock the Ravenclaw Christmas Crest.</p>
+    <div class="btn-row" id="uiActions">
+      <button class="btn" id="startBtn">Start Journey (Music On) →</button>
+    </div>
+    <div class="controls-hint" id="uiHint"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =========================================================================
+      // CONSTANTS & GAME STATE
+      // =========================================================================
+      var CHRISTMAS_MESSAGE =
+        "Merry Christmas to the smartest, coolest Ravenclaw ever. Here’s to a year full of magic, adventure, and big wins. 💙";
+
+      var CHAPTERS = [
+        { title: "Frozen Door", short: "1. Frozen Door", icon: "❄️", mg: "ice",
+          eye: "Chapter 1 of 11 • Frozen Door",
+          body: "Ice seals the bulkhead door. Shatter all 12 glowing 3D frost crystals to break through!",
+          choices: [
+            ["⚡", "Draw your wand and inspect the frost."],
+            ["🌙", "Cast Lumos Maxima to light the carriage."],
+            ["🛡️", "Shield the compartment door first."],
+            ["🍫", "Grab the chocolate frogs just in case."]
+          ] },
+        { title: "Rune Memory", short: "2. Rune Memory", icon: "🔮", mg: "runes",
+          eye: "Chapter 2 of 11 • Rune Lock",
+          body: "Study the pedestal and echo the 3-step sequence on the floating 3D monoliths!",
+          choices: [
+            ["📖", "Study the etched runes for patterns."],
+            ["🪄", "Pulse the lock with a gentle charm."],
+            ["👂", "Listen for the pitch of each rune."]
+          ] },
+        { title: "Corridor Ambush", short: "3. Wisp Ambush", icon: "👻", mg: "whack",
+          eye: "Chapter 3 of 11 • Corridor Ambush",
+          body: "Shadow wisps pour out of a corridor rift! Banish 5 glowing wisps before they scatter.",
+          choices: [
+            ["🔥", "Launch a flare spell down the aisle."],
+            ["❄️", "Freeze the floor to slow them."],
+            ["⚡", "Aim a stunning bolt at the largest wisp."],
+            ["🤝", "Cross beams for a duo blast."]
+          ] },
+        { title: "Roof Balance", short: "4. Roof Balance", icon: "🌬️", mg: "balance",
+          eye: "Chapter 4 of 11 • Roof Balance",
+          body: "Climb to the howling roof hatch and lock the swinging 3D orb inside the blue zone!",
+          choices: [
+            ["🏃", "Sprint low along the ridge."],
+            ["✨", "Use a cushion charm on the ice."],
+            ["🪝", "Anchor yourself with a silver rope."],
+            ["🌬️", "Raise a wind shield."]
+          ] },
+        { title: "Forbidden Forest Pairs", short: "5. Forest Pairs", icon: "🦌", mg: "pairs",
+          eye: "Chapter 5 of 11 • Forbidden Forest",
+          body: "Flip the floating 3D rune cards on the velvet table to match all 4 Patronus pairs!",
+          choices: [
+            ["🐾", "Follow the silver hoofprints."],
+            ["🔊", "Send a small guiding spark."],
+            ["🧭", "Navigate by the winter stars."],
+            ["🔥", "Keep a floating warm flame beside you."]
+          ] },
+        { title: "Patronus Charge", short: "6. Spark Catcher", icon: "✨", mg: "catch",
+          eye: "Chapter 6 of 11 • Patronus Charge",
+          body: "Move your 3D wand left/right to catch 8 silver sparks — and dodge the dark frost cubes!",
+          choices: [
+            ["💭", "Focus on your happiest memory."],
+            ["🎵", "Steady your breath and wand hand."],
+            ["💙", "Channel pure Ravenclaw focus."]
+          ] },
+        { title: "Spell Scramble", short: "7. REPARO", icon: "📜", mg: "scramble",
+          eye: "Chapter 7 of 11 • Spell Scramble",
+          body: "Click the floating 3D bronze letter blocks in order to spell REPARO!",
+          choices: [
+            ["🚀", "Run and shout the incantation."],
+            ["🪝", "Anchor the loose boards first."],
+            ["🧱", "Reconstruct the archway stone by stone."],
+            ["⚡", "Supercharge the wand tip."]
+          ] },
+        { title: "Golden Snitch", short: "8. Snitch", icon: "🏅", mg: "snitch",
+          eye: "Chapter 8 of 11 • Golden Snitch",
+          body: "The winged 3D Snitch darts around the carriage bay — snag it 3 times!",
+          choices: [
+            ["👀", "Track its wing shimmer."],
+            ["💨", "Cut off its path by the arch."],
+            ["🎯", "Tug it slightly with Accio."],
+            ["🌀", "Predict its zigzag."]
+          ] },
+        { title: "Ravenclaw Riddle", short: "9. Riddle", icon: "🦅", mg: "riddle",
+          eye: "Chapter 9 of 11 • Eagle Knocker",
+          body: "“I have no wings, yet I can fly. I have no eyes, yet I can cry. Whenever I go, darkness flies.” — What am I?",
+          choices: [
+            ["🦅", "Accept the knocker's challenge."],
+            ["📜", "Think carefully — wit beyond measure."],
+            ["⚡", "Ready your wand behind the answer."],
+            ["🤝", "Compare guesses with Harry."]
+          ] },
+        { title: "Frost Dementor King", short: "10. Boss Battle", icon: "💀", mg: "boss",
+          eye: "Chapter 10 of 11 • Boss Arena",
+          body: "The Frost Dementor King materializes at the end of the train! Fire 3D spell beams!",
+          choices: [
+            ["⚡", "Open with a Stupefy barrage."],
+            ["✨", "Lead with Expecto Patronum."],
+            ["🛡️", "Start defensive with Protego."]
+          ] },
+        { title: "Constellation Seal", short: "11. Stars", icon: "⭐", mg: "stars",
+          eye: "Chapter 11 of 11 • Observation Car",
+          body: "Connect the 4 glowing 3D stars 1 → 2 → 3 → 4 at the domed rear window!",
+          choices: [
+            ["💙", "Trace the bronze outline."],
+            ["❄️", "Awaken the winter sky."],
+            ["🦅", "Reveal the Ravenclaw Crest."]
+          ] }
+      ];
+
+      function $(id) { return document.getElementById(id); }
+
+      var magic = 0;
+      var cleared = [];
+      for (var ci = 0; ci < CHAPTERS.length; ci++) cleared.push(false);
+
+      var mode = "intro";            // intro | hub | choice | mg | finale
+      var activeMG = null;
+      var nearbyStationIdx = -1;
+      var completing = false;
+      var completionSeq = 0;
+
+      function clearedCount() {
+        var n = 0;
+        for (var i = 0; i < cleared.length; i++) if (cleared[i]) n++;
+        return n;
+      }
+      function nextUncleared() {
+        for (var i = 0; i < cleared.length; i++) if (!cleared[i]) return i;
+        return -1;
+      }
+      function updateHUD() {
+        $("clearedPill").textContent = clearedCount() + "/11 Cleared";
+        $("scorePill").textContent = "Magic: " + magic;
+      }
+      function addMagic(n) { magic += n; updateHUD(); }
+      function flashScreen() {
+        var f = $("flash");
+        if (!f) return;
+        f.classList.add("on");
+        setTimeout(function () { f.classList.remove("on"); }, 120);
+      }
+      function setStatus(label, extraHTML) {
+        var bar = $("statusBar");
+        if (!label) { bar.classList.remove("on"); return; }
+        bar.classList.add("on");
+        $("statusLabel").textContent = label;
+        $("statusExtra").innerHTML = extraHTML || "";
+      }
+      function setUI(opts) {
+        $("uiEye").textContent = opts.eye || "";
+        var tEl = $("uiTitle");
+        var tag = opts.isH1 ? "h1" : "h2";
+        tEl.outerHTML = '<' + tag + ' class="title" id="uiTitle">' + (opts.title || "") + '</' + tag + '>';
+        $("uiPrompt").textContent = opts.prompt || "";
+        $("uiHint").textContent = opts.hint || "";
+        var box = $("uiActions");
+        box.innerHTML = "";
+        var acts = opts.actions || [];
+        for (var i = 0; i < acts.length; i++) {
+          (function (a) {
+            var b = document.createElement("button");
+            b.className = "btn " + (a.cls || "");
+            b.textContent = a.label;
+            b.onclick = a.onClick;
+            box.appendChild(b);
+          })(acts[i]);
+        }
+      }
+
+      // =========================================================================
+      // SAFE WEB AUDIO API — DARK AMBIENT SOUNDTRACK, SFX & FOOTSTEPS
+      // =========================================================================
+      var AC = null, muted = false, ambOn = false, ambGain = null, ambNodes = [], ambTimer = null;
+
+      function ensureAudio() {
+        try {
+          if (!AC) {
+            var AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) AC = new AudioCtx();
+          }
+          if (AC && AC.state === "suspended") AC.resume();
+        } catch (e) {}
+      }
+
+      function startAmbience() {
+        if (ambOn) return;
+        try {
+          ensureAudio();
+          if (!AC) return;
+          ambGain = AC.createGain();
+          ambGain.gain.value = 0.001;
+          ambGain.connect(AC.destination);
+          ambGain.gain.linearRampToValueAtTime(muted ? 0 : 0.13, AC.currentTime + 1.5);
+
+          var lp = AC.createBiquadFilter();
+          lp.type = "lowpass";
+          lp.frequency.value = 340;
+          lp.connect(ambGain);
+
+          var freqs = [73.42, 110.0, 146.83];
+          for (var i = 0; i < freqs.length; i++) {
+            var o = AC.createOscillator(), g = AC.createGain();
+            o.type = i === 0 ? "sine" : "triangle";
+            o.frequency.value = freqs[i];
+            o.detune.value = i === 1 ? -6 : i === 2 ? 7 : 0;
+            g.gain.value = i === 0 ? 0.5 : 0.2;
+            o.connect(g); g.connect(lp); o.start();
+            ambNodes.push(o);
+          }
+
+          var notes = [293.66, 329.63, 349.23, 440, 523.25, 587.33];
+          ambTimer = setInterval(function () {
+            if (!ambOn || muted || !AC) return;
+            try {
+              var n = AC.createOscillator(), ng = AC.createGain();
+              n.type = "sine";
+              n.frequency.value = notes[Math.floor(Math.random() * notes.length)];
+              ng.gain.value = 0.001;
+              n.connect(ng); ng.connect(ambGain);
+              var t = AC.currentTime;
+              ng.gain.linearRampToValueAtTime(0.1, t + 0.08);
+              ng.gain.exponentialRampToValueAtTime(0.0008, t + 2.8);
+              n.start(t); n.stop(t + 2.9);
+            } catch (e) {}
+          }, 2400);
+
+          ambOn = true;
+          $("musicBtn").textContent = "🎵 Ambience: On";
+          $("musicBtn").classList.add("active");
+        } catch (e) {}
+      }
+
+      function stopAmbience() {
+        ambOn = false;
+        if (ambTimer) { clearInterval(ambTimer); ambTimer = null; }
+        try {
+          if (ambGain && AC) ambGain.gain.linearRampToValueAtTime(0.0001, AC.currentTime + 0.35);
+        } catch (e) {}
+        setTimeout(function () {
+          for (var i = 0; i < ambNodes.length; i++) {
+            try { ambNodes[i].stop(); } catch (e) {}
+          }
+          ambNodes = [];
+        }, 400);
+        $("musicBtn").textContent = "🎵 Ambience: Off";
+        $("musicBtn").classList.remove("active");
+      }
+
+      function tone(f, ms, type, vol) {
+        if (muted) return;
+        try {
+          ensureAudio();
+          if (!AC) return;
+          var o = AC.createOscillator(), g = AC.createGain();
+          o.type = type || "triangle";
+          o.frequency.value = f;
+          g.gain.value = vol || 0.06;
+          o.connect(g); g.connect(AC.destination);
+          o.start();
+          var dur = (ms || 120) / 1000;
+          g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + dur);
+          o.stop(AC.currentTime + dur);
+        } catch (e) {}
+      }
+
+      function playFootstep() {
+        tone(95 + Math.random() * 26, 55, "sine", 0.032);
+      }
+
+      $("musicBtn").onclick = function () { if (ambOn) stopAmbience(); else startAmbience(); };
+      $("muteBtn").onclick = function () {
+        muted = !muted;
+        $("muteBtn").textContent = muted ? "🔇" : "🔊";
+        try { if (ambGain && AC) ambGain.gain.value = muted ? 0 : (ambOn ? 0.13 : 0); } catch (e) {}
+      };
+
+      // =========================================================================
+      // PROCEDURAL CANVAS TEXTURES
+      // =========================================================================
+      function makeTextTexture(text, bg, fg, border, size) {
+        size = size || 256;
+        var c = document.createElement("canvas");
+        c.width = c.height = size;
+        var ctx = c.getContext("2d");
+        if (bg && bg !== "transparent") {
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, size, size);
+        }
+        if (border && border !== "transparent") {
+          ctx.strokeStyle = border; ctx.lineWidth = size * 0.06;
+          ctx.strokeRect(size * 0.05, size * 0.05, size * 0.9, size * 0.9);
+        }
+        ctx.fillStyle = fg || "#ffe6a3";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        var fontPx = Math.round(size * (text.length > 6 ? 0.16 : text.length > 2 ? 0.28 : 0.48));
+        ctx.font = "bold " + fontPx + "px Cinzel, serif";
+        ctx.fillText(text, size / 2, size / 2 + size * 0.02);
+        var tex = new THREE.CanvasTexture(c);
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      function makeLabelSprite(text, color) {
+        var c = document.createElement("canvas");
+        c.width = 512; c.height = 128;
+        var ctx = c.getContext("2d");
+        ctx.fillStyle = "rgba(4, 13, 23, 0.78)";
+        ctx.fillRect(16, 20, 480, 88);
+        ctx.strokeStyle = color || "#f5c96b";
+        ctx.lineWidth = 6;
+        ctx.strokeRect(16, 20, 480, 88);
+        ctx.fillStyle = color || "#ffe6a3";
+        ctx.font = "bold 36px Cinzel, serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(text, 256, 66);
+        var tex = new THREE.CanvasTexture(c);
+        var mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+        var sp = new THREE.Sprite(mat);
+        sp.scale.set(2.8, 0.7, 1);
+        return sp;
+      }
+
+      // =========================================================================
+      // THREE.JS RENDERER, SCENE, CAMERA & LIGHTING
+      // =========================================================================
+      var canvas = $("glCanvas");
+      var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: "high-performance" });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      if (THREE.ACESFilmicToneMapping !== undefined) {
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.15;
+      }
+
+      var scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x040d17);
+      scene.fog = new THREE.FogExp2(0x061526, 0.022);
+
+      var camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 260);
+      camera.position.set(0, 3.2, 10);
+
+      var camGoalPos = new THREE.Vector3(0, 3.4, 29.4);
+      var camGoalLook = new THREE.Vector3(0, 2.0, 18);
+      var camLookCurrent = new THREE.Vector3(0, 2.0, 18);
+      var shakeTime = 0, shakeAmp = 0;
+
+      function setCam(px, py, pz, lx, ly, lz) {
+        camGoalPos.set(px, py, pz);
+        camGoalLook.set(lx, ly, lz);
+      }
+
+      function triggerShake(amp, dur) {
+        shakeAmp = amp || 0.4;
+        shakeTime = dur || 0.25;
+      }
+
+      window.addEventListener("resize", function () {
+        try {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        } catch (e) {}
+      });
+
+      var raycaster = new THREE.Raycaster();
+      var pointerNDC = new THREE.Vector2(0, 0);
+
+      // Lights
+      scene.add(new THREE.AmbientLight(0x5d82aa, 0.78));
+      scene.add(new THREE.HemisphereLight(0x8ec5ff, 0x2b1d14, 0.55));
+      var dirLight = new THREE.DirectionalLight(0xd4ecff, 0.95);
+      dirLight.position.set(10, 18, 12);
+      scene.add(dirLight);
+
+      // Drifting 3D Snow Particles
+      var snowCount = 520;
+      var snowPositions = new Float32Array(snowCount * 3);
+      for (var si = 0; si < snowCount; si++) {
+        snowPositions[si * 3] = (Math.random() - 0.5) * 46;
+        snowPositions[si * 3 + 1] = Math.random() * 24 - 2;
+        snowPositions[si * 3 + 2] = (Math.random() - 0.5) * 76;
+      }
+      var snowGeo = new THREE.BufferGeometry();
+      snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPositions, 3));
+      var snowMesh = new THREE.Points(
+        snowGeo,
+        new THREE.PointsMaterial({ color: 0xe6f6ff, size: 0.16, transparent: true, opacity: 0.85 })
+      );
+      scene.add(snowMesh);
+
+      // 3D Particle Burst System
+      var bursts = [];
+      function spawnBurst(colorHex, pos, count, speed) {
+        count = count || 32;
+        speed = speed || 5.2;
+        var geo = new THREE.BufferGeometry();
+        var arr = new Float32Array(count * 3);
+        var vel = [];
+        for (var i = 0; i < count; i++) {
+          arr[i * 3] = pos.x; arr[i * 3 + 1] = pos.y; arr[i * 3 + 2] = pos.z;
+          var th = Math.random() * Math.PI * 2;
+          var ph = Math.acos(2 * Math.random() - 1);
+          var s = (0.35 + Math.random() * 0.75) * speed;
+          vel.push(Math.sin(ph) * Math.cos(th) * s, Math.sin(ph) * Math.sin(th) * s, Math.cos(ph) * s);
+        }
+        geo.setAttribute("position", new THREE.BufferAttribute(arr, 3));
+        var mat = new THREE.PointsMaterial({ color: colorHex, size: 0.24, transparent: true, opacity: 1 });
+        var pts = new THREE.Points(geo, mat);
+        pts.userData = { vel: vel, life: 1.0 };
+        scene.add(pts);
+        bursts.push(pts);
+      }
+
+      // =========================================================================
+      // GROUPS: TRAIN HUB WORLD & MINI-GAME STAGE
+      // =========================================================================
+      var hubGroup = new THREE.Group();
+      scene.add(hubGroup);
+      var stageGroup = new THREE.Group();
+      scene.add(stageGroup);
+
+      function disposeTree(obj) {
+        obj.traverse(function (o) {
+          if (o.geometry && o.geometry.dispose) o.geometry.dispose();
+          if (o.material) {
+            var mats = Array.isArray(o.material) ? o.material : [o.material];
+            for (var m = 0; m < mats.length; m++) {
+              if (mats[m].map && mats[m].map.dispose) mats[m].map.dispose();
+              if (mats[m].dispose) mats[m].dispose();
+            }
+          }
+        });
+      }
+
+      function clearGroup(grp) {
+        while (grp.children.length > 0) {
+          var c = grp.children[0];
+          grp.remove(c);
+          disposeTree(c);
+        }
+      }
+
+      // Shared helper: Detailed Compartment Door with wood panels, brass handle & frosted ice
+      function createCompartmentDoor(withFrost) {
+        var g = new THREE.Group();
+        var woodMat = new THREE.MeshStandardMaterial({ color: 0x4b181f, roughness: 0.55, metalness: 0.2 });
+        var brassMat = new THREE.MeshStandardMaterial({ color: 0xcd8c52, roughness: 0.28, metalness: 0.8 });
+
+        var frame = new THREE.Mesh(new THREE.BoxGeometry(4.4, 5.6, 0.45), brassMat);
+        frame.position.set(0, 2.8, -0.15);
+        g.add(frame);
+
+        var door = new THREE.Mesh(new THREE.BoxGeometry(3.8, 5.2, 0.4), woodMat);
+        door.position.set(0, 2.65, 0);
+        g.add(door);
+
+        var pMat = new THREE.MeshStandardMaterial({ color: 0x361015, roughness: 0.65 });
+        var topP = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.8, 0.08), pMat);
+        topP.position.set(0, 3.85, 0.22); g.add(topP);
+        var botP = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.8, 0.08), pMat);
+        botP.position.set(0, 1.45, 0.22); g.add(botP);
+
+        var handle = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), brassMat);
+        handle.position.set(1.35, 2.55, 0.34);
+        g.add(handle);
+
+        if (withFrost) {
+          var frost = new THREE.Mesh(
+            new THREE.PlaneGeometry(3.6, 5.0),
+            new THREE.MeshBasicMaterial({ color: 0x7bdfff, transparent: true, opacity: 0.22 })
+          );
+          frost.position.set(0, 2.65, 0.28);
+          g.add(frost);
+        }
+        return g;
+      }
+
+      // Build Train Corridor Shell
+      var hubSconces = [];
+      var hubTrees = [];
+      var hubStations = [];
+      var hubFloor = null;
+      var playerGroup = null;
+      var playerTarget = new THREE.Vector3(0, 0, 24);
+      var playerPos = new THREE.Vector3(0, 0, 24);
+      var playerAngle = Math.PI;
+      var moveKeys = { up: false, down: false, left: false, right: false };
+
+      function buildTrainCorridor(targetGroup, length, includeOutside) {
+        var mahogMat = new THREE.MeshStandardMaterial({ color: 0x3a1c17, roughness: 0.65, metalness: 0.15 });
+        var brassMat = new THREE.MeshStandardMaterial({ color: 0xcd8c52, roughness: 0.3, metalness: 0.8 });
+        var carpetMat = new THREE.MeshStandardMaterial({ color: 0x16385e, roughness: 0.9 });
+        var ceilMat = new THREE.MeshStandardMaterial({ color: 0x1e1312, roughness: 0.8 });
+        var winMat = new THREE.MeshBasicMaterial({ color: 0x0b213a, transparent: true, opacity: 0.28 });
+
+        var halfL = length / 2;
+        var floor = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.2, length), carpetMat);
+        floor.position.set(0, -0.1, 0);
+        targetGroup.add(floor);
+
+        var runnerL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, length), brassMat);
+        runnerL.position.set(-1.6, 0.02, 0); targetGroup.add(runnerL);
+        var runnerR = runnerL.clone(); runnerR.position.x = 1.6; targetGroup.add(runnerR);
+
+        var ceil = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.3, length), ceilMat);
+        ceil.position.set(0, 5.4, 0);
+        targetGroup.add(ceil);
+
+        var localSconces = [];
+        for (var z = -halfL + 3; z <= halfL - 3; z += 5.5) {
+          var rib = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.28, 0.28), brassMat);
+          rib.position.set(0, 5.15, z);
+          targetGroup.add(rib);
+
+          var pilL = new THREE.Mesh(new THREE.BoxGeometry(0.35, 5.4, 0.45), mahogMat);
+          pilL.position.set(-3.35, 2.7, z); targetGroup.add(pilL);
+          var pilR = pilL.clone(); pilR.position.x = 3.35; targetGroup.add(pilR);
+
+          var scL = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffd27d }));
+          scL.position.set(-3.05, 3.6, z); targetGroup.add(scL);
+          var scR = scL.clone(); scR.position.x = 3.05; targetGroup.add(scR);
+          localSconces.push(scL, scR);
+
+          var ptL = new THREE.PointLight(0xffb85c, 0.75, 11);
+          ptL.position.set(-2.6, 3.5, z); targetGroup.add(ptL);
+          var ptR = new THREE.PointLight(0xffb85c, 0.75, 11);
+          ptR.position.set(2.6, 3.5, z); targetGroup.add(ptR);
+        }
+
+        var wallL = new THREE.Mesh(new THREE.BoxGeometry(0.25, 1.9, length), mahogMat);
+        wallL.position.set(-3.4, 0.95, 0); targetGroup.add(wallL);
+        var wallR = wallL.clone(); wallR.position.x = 3.4; targetGroup.add(wallR);
+
+        var rackL = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.08, length - 2), brassMat);
+        rackL.position.set(-2.95, 4.35, 0); targetGroup.add(rackL);
+        var rackR = rackL.clone(); rackR.position.x = 2.95; targetGroup.add(rackR);
+
+        var gL = new THREE.Mesh(new THREE.PlaneGeometry(length, 2.4), winMat);
+        gL.position.set(-3.45, 3.1, 0); gL.rotation.y = Math.PI / 2; targetGroup.add(gL);
+        var gR = gL.clone(); gR.position.x = 3.45; gR.rotation.y = -Math.PI / 2; targetGroup.add(gR);
+
+        var endDoor = createCompartmentDoor(true);
+        endDoor.position.set(0, 0, -halfL + 0.2);
+        targetGroup.add(endDoor);
+
+        var trees = [];
+        if (includeOutside) {
+          var groundMat = new THREE.MeshStandardMaterial({ color: 0x0f2238, roughness: 0.95 });
+          var gOutL = new THREE.Mesh(new THREE.PlaneGeometry(36, length + 40), groundMat);
+          gOutL.rotation.x = -Math.PI / 2; gOutL.position.set(-22, -0.8, 0); targetGroup.add(gOutL);
+          var gOutR = gOutL.clone(); gOutR.position.x = 22; targetGroup.add(gOutR);
+
+          var pineMat = new THREE.MeshStandardMaterial({ color: 0x0a252b, roughness: 0.92 });
+          var snowCapMat = new THREE.MeshStandardMaterial({ color: 0xd9f0ff, roughness: 0.9 });
+          for (var i = 0; i < 36; i++) {
+            var side = i % 2 === 0 ? -1 : 1;
+            var tree = new THREE.Group();
+            var trunk = new THREE.Mesh(new THREE.ConeGeometry(1.6, 6.2, 7), pineMat);
+            trunk.position.y = 2.5; tree.add(trunk);
+            var cap = new THREE.Mesh(new THREE.ConeGeometry(1.0, 2.6, 7), snowCapMat);
+            cap.position.y = 4.6; tree.add(cap);
+            tree.position.set(side * (6.5 + Math.random() * 14), -0.6, (Math.random() - 0.5) * (length + 24));
+            targetGroup.add(tree);
+            trees.push(tree);
+          }
+        }
+        return { floor: floor, sconces: localSconces, trees: trees };
+      }
+
+      // 3rd-Person Ravenclaw Student Character
+      function createPlayer() {
+        var g = new THREE.Group();
+        var robeMat = new THREE.MeshStandardMaterial({ color: 0x0e1d36, roughness: 0.7 });
+        var scarfBlue = new THREE.MeshStandardMaterial({ color: 0x1a569e, roughness: 0.8 });
+        var scarfBronze = new THREE.MeshStandardMaterial({ color: 0xcd8c52, roughness: 0.6 });
+        var skinMat = new THREE.MeshStandardMaterial({ color: 0xf2c9a5, roughness: 0.65 });
+
+        var body = new THREE.Mesh(new THREE.ConeGeometry(0.46, 1.55, 12), robeMat);
+        body.position.y = 0.8; g.add(body);
+
+        var head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 14), skinMat);
+        head.position.y = 1.72; g.add(head);
+
+        var hair = new THREE.Mesh(
+          new THREE.SphereGeometry(0.3, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.58),
+          new THREE.MeshStandardMaterial({ color: 0x1c1412 })
+        );
+        hair.position.y = 1.76; g.add(hair);
+
+        var scarf = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.08, 8, 16), scarfBlue);
+        scarf.rotation.x = Math.PI / 2; scarf.position.y = 1.46; g.add(scarf);
+        var tail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5, 0.06), scarfBronze);
+        tail.position.set(0.12, 1.24, 0.22); g.add(tail);
+
+        var wand = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, 0.65, 6), scarfBronze);
+        wand.position.set(0.42, 1.15, 0.35); wand.rotation.x = Math.PI * 0.35; g.add(wand);
+        var tip = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), new THREE.MeshBasicMaterial({ color: 0x52c7f7 }));
+        tip.position.set(0.42, 1.32, 0.62); g.add(tip);
+
+        return g;
+      }
+
+      // Build the Full Hub World
+      function buildHubWorld() {
+        clearGroup(hubGroup);
+        hubStations = [];
+        var built = buildTrainCorridor(hubGroup, 62, true);
+        hubFloor = built.floor;
+        hubSconces = built.sconces;
+        hubTrees = built.trees;
+
+        for (var i = 0; i < CHAPTERS.length; i++) {
+          var ch = CHAPTERS[i];
+          var z = 20 - i * 4.4;
+          var x = (i % 2 === 0 ? -1.45 : 1.45);
+
+          var st = new THREE.Group();
+          st.position.set(x, 0, z);
+
+          var ringMat = new THREE.MeshBasicMaterial({
+            color: cleared[i] ? 0x2ed573 : 0xf5c96b,
+            side: THREE.DoubleSide, transparent: true, opacity: 0.78
+          });
+          var ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.76, 28), ringMat);
+          ring.rotation.x = -Math.PI / 2;
+          ring.position.y = 0.04;
+          st.add(ring);
+
+          var orbMat = new THREE.MeshStandardMaterial({
+            color: cleared[i] ? 0x2ed573 : 0x52c7f7,
+            emissive: cleared[i] ? 0x1eae57 : 0x217dbb,
+            emissiveIntensity: 0.75,
+            roughness: 0.2,
+            metalness: 0.5
+          });
+          var orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.38), orbMat);
+          orb.position.y = 1.45;
+          st.add(orb);
+
+          var label = makeLabelSprite(ch.icon + " " + ch.short, cleared[i] ? "#2ed573" : "#f5c96b");
+          label.position.set(0, 2.35, 0);
+          st.add(label);
+
+          orb.userData = { stationIdx: i };
+          ring.userData = { stationIdx: i };
+
+          hubGroup.add(st);
+          hubStations.push({ group: st, ring: ring, orb: orb, label: label, idx: i, x: x, z: z });
+        }
+
+        playerGroup = createPlayer();
+        playerGroup.position.copy(playerPos);
+        playerGroup.rotation.y = playerAngle;
+        hubGroup.add(playerGroup);
+      }
+
+      function refreshHubStations() {
+        for (var i = 0; i < hubStations.length; i++) {
+          var s = hubStations[i];
+          var isDone = cleared[i];
+          s.ring.material.color.setHex(isDone ? 0x2ed573 : 0xf5c96b);
+          s.orb.material.color.setHex(isDone ? 0x2ed573 : 0x52c7f7);
+          s.orb.material.emissive.setHex(isDone ? 0x1eae57 : 0x217dbb);
+
+          // Rebuild the label sprite so its colour matches completion state
+          var fresh = makeLabelSprite(CHAPTERS[i].icon + " " + CHAPTERS[i].short, isDone ? "#2ed573" : "#f5c96b");
+          fresh.position.copy(s.label.position);
+          s.group.remove(s.label);
+          disposeTree(s.label);
+          s.group.add(fresh);
+          s.label = fresh;
+        }
+      }
+
+      // =========================================================================
+      // MODE SWITCHERS: INTRO, HUB, CHOICE, MINI-GAMES, FINALE
+      // =========================================================================
+      function enterHub() {
+        completionSeq++;
+        completing = false;
+        if (activeMG && activeMG.cleanup) activeMG.cleanup();
+        activeMG = null;
+        clearGroup(stageGroup);
+        stageGroup.visible = false;
+        hubGroup.visible = true;
+        refreshHubStations();
+        mode = "hub";
+        scene.fog.color.setHex(0x061526);
+        scene.background.setHex(0x040d17);
+        $("dpad").classList.add("on");
+        $("tpBtn").style.display = "";
+        $("proxPrompt").classList.remove("on");
+        setStatus("");
+
+        if (clearedCount() === CHAPTERS.length) {
+          enterFinale();
+          return;
+        }
+
+        setUI({
+          eye: "The Midnight Express • Train Interior Hub",
+          title: "Explore the Carriage",
+          prompt: "Walk the mahogany corridor and discover all 11 glowing chapter stations. Approach one and press E (or click it) to begin its challenge.",
+          hint: "WASD / Arrows / D-pad to walk • E or click a station to enter • Click the floor to walk there",
+          actions: [
+            { label: "▶ Next Uncleared Chapter", cls: "blue", onClick: function () {
+              var n = nextUncleared();
+              if (n !== -1) showChoice(n);
+            } }
+          ]
+        });
+      }
+
+      function warpToNextStation() {
+        if (mode !== "hub") return;
+        var target = nextUncleared();
+        if (target === -1) target = 0;
+        var st = hubStations[target];
+        playerPos.set(st.x * 0.5, 0, st.z + 1.6);
+        playerTarget.copy(playerPos);
+        if (playerGroup) playerGroup.position.copy(playerPos);
+        tone(520, 120);
+        spawnBurst(0x52c7f7, new THREE.Vector3(playerPos.x, 1.6, playerPos.z), 26, 4.5);
+      }
+
+      // ---- Chapter choice screen (narrative beat from build 1) ----
+      function showChoice(idx) {
+        if (mode !== "hub") return;
+        if (activeMG && activeMG.cleanup) activeMG.cleanup();
+        activeMG = null;
+        clearGroup(stageGroup);
+        stageGroup.visible = false;
+        hubGroup.visible = true;
+        mode = "choice";
+        $("dpad").classList.remove("on");
+        $("tpBtn").style.display = "none";
+        $("proxPrompt").classList.remove("on");
+        setStatus("");
+
+        camGoalPos.set(playerPos.x * 0.45, 3.6, Math.min(29.6, playerPos.z + 6.4));
+        camGoalLook.set(playerPos.x * 0.6, 1.8, playerPos.z - 2.6);
+
+        var ch = CHAPTERS[idx];
+        var actions = [];
+        for (var i = 0; i < ch.choices.length; i++) {
+          (function (c) {
+            actions.push({
+              label: c[0] + " " + c[1],
+              cls: "choice",
+              onClick: function () { beginMiniGame(idx); }
+            });
+          })(ch.choices[i]);
+        }
+        actions.push({ label: "← Back to Train", cls: "choice", onClick: enterHub });
+
+        setUI({
+          eye: ch.eye,
+          title: ch.icon + " " + ch.title,
+          prompt: ch.body,
+          hint: "Pick how you want to approach it — your choice starts the challenge.",
+          actions: actions
+        });
+        tone(560, 110);
+      }
+
+      function completeChapter(idx) {
+        if (completing) return;
+        completing = true;
+        var seq = ++completionSeq;
+
+        if (!cleared[idx]) {
+          cleared[idx] = true;
+          addMagic(40);
+        } else {
+          addMagic(15);
+        }
+        flashScreen();
+        tone(840, 220);
+        spawnBurst(0x2ed573, new THREE.Vector3(0, 2.6, 0), 48, 6.8);
+        setStatus("CHAPTER CLEARED! +40 Magic");
+
+        setTimeout(function () {
+          if (seq !== completionSeq) return;
+          completing = false;
+          if (clearedCount() === CHAPTERS.length) enterFinale();
+          else enterHub();
+        }, 780);
+      }
+
+      function enterFinale() {
+        completionSeq++;
+        completing = false;
+        if (activeMG && activeMG.cleanup) activeMG.cleanup();
+        activeMG = null;
+        clearGroup(stageGroup);
+        hubGroup.visible = false;
+        stageGroup.visible = true;
+        $("dpad").classList.remove("on");
+        $("tpBtn").style.display = "none";
+        $("proxPrompt").classList.remove("on");
+        mode = "finale";
+        scene.fog.color.setHex(0x071a38);
+        scene.background.setHex(0x040f24);
+        setStatus("All 11 Chapters Cleared! Ravenclaw Victory!");
+
+        var crest = new THREE.Group();
+        crest.position.set(0, 2.8, 0);
+        var outer = new THREE.Mesh(
+          new THREE.TorusGeometry(3.2, 0.18, 16, 64),
+          new THREE.MeshStandardMaterial({ color: 0xcd8c52, metalness: 0.85, roughness: 0.22 })
+        );
+        crest.add(outer);
+        var inner = new THREE.Mesh(
+          new THREE.TorusGeometry(2.45, 0.08, 12, 64),
+          new THREE.MeshBasicMaterial({ color: 0x52c7f7 })
+        );
+        crest.add(inner);
+        var shield = new THREE.Mesh(
+          new THREE.OctahedronGeometry(1.65, 0),
+          new THREE.MeshStandardMaterial({ color: 0x164a85, metalness: 0.6, roughness: 0.25, emissive: 0x0b2a52 })
+        );
+        crest.add(shield);
+        var badgeTex = makeTextTexture("🦅", "#092140", "#ffe6a3", "#cd8c52", 256);
+        var plate = new THREE.Mesh(
+          new THREE.CircleGeometry(1.1, 32),
+          new THREE.MeshBasicMaterial({ map: badgeTex, side: THREE.DoubleSide })
+        );
+        plate.position.z = 0.08;
+        crest.add(plate);
+        stageGroup.add(crest);
+
+        setCam(0, 3.2, 10.6, 0, 2.7, 0);
+
+        var fwTimer = 0;
+        activeMG = {
+          update: function (dt, t) {
+            crest.rotation.y = Math.sin(t * 0.65) * 0.48;
+            outer.rotation.z += dt * 0.4;
+            inner.rotation.z -= dt * 0.65;
+            fwTimer -= dt;
+            if (fwTimer <= 0) {
+              fwTimer = 0.6;
+              var col = Math.random() < 0.5 ? 0x52c7f7 : 0xf5c96b;
+              spawnBurst(col, new THREE.Vector3((Math.random() - 0.5) * 8, 2 + Math.random() * 3.5, -1), 40, 6.2);
+            }
+          }
+        };
+
+        setUI({
+          eye: "House Ravenclaw • Wit Beyond Measure",
+          title: "Merry Christmas!",
+          prompt: CHRISTMAS_MESSAGE + "  •  Final Magic Score: " + magic,
+          isH1: true,
+          hint: "Wit beyond measure is man's greatest treasure.",
+          actions: [{
+            label: "Play Again",
+            onClick: resetGame
+          }]
+        });
+      }
+
+      function resetGame() {
+        completionSeq++;
+        completing = false;
+        magic = 0;
+        for (var i = 0; i < cleared.length; i++) cleared[i] = false;
+        updateHUD();
+        playerPos.set(0, 0, 24);
+        playerTarget.set(0, 0, 24);
+        playerAngle = Math.PI;
+        nearbyStationIdx = -1;
+        if (playerGroup) {
+          playerGroup.position.copy(playerPos);
+          playerGroup.rotation.y = playerAngle;
+        }
+        enterHub();
+      }
+
+      // =========================================================================
+      // ALL 11 INTERACTIVE 3D MINI-GAMES
+      // =========================================================================
+      function beginMiniGame(idx) {
+        completionSeq++;
+        completing = false;
+        if (activeMG && activeMG.cleanup) activeMG.cleanup();
+        activeMG = null;
+        clearGroup(stageGroup);
+        hubGroup.visible = false;
+        stageGroup.visible = true;
+        $("dpad").classList.remove("on");
+        $("tpBtn").style.display = "none";
+        $("proxPrompt").classList.remove("on");
+        mode = "mg";
+
+        var ch = CHAPTERS[idx];
+        var backBtn = { label: "← Back to Train", cls: "choice", onClick: enterHub };
+
+        // ---------------------------------------------------------------
+        // CH 1: FROZEN DOOR / ICE BREAKER
+        // ---------------------------------------------------------------
+        if (ch.mg === "ice") {
+          scene.fog.color.setHex(0x071a2f);
+          scene.background.setHex(0x040d17);
+          var carriage = buildTrainCorridor(stageGroup, 26, true);
+          var iceShards = [];
+          var shattered = 0;
+          var iceDone = false;
+          var iceMat = new THREE.MeshStandardMaterial({
+            color: 0x8be4ff, emissive: 0x1e6085, emissiveIntensity: 0.45,
+            roughness: 0.12, metalness: 0.25, transparent: true, opacity: 0.9
+          });
+          for (var i = 0; i < 12; i++) {
+            var col = i % 3;
+            var row = Math.floor(i / 3);
+            var shard = new THREE.Mesh(new THREE.OctahedronGeometry(0.46 + (i % 2) * 0.08), iceMat.clone());
+            shard.position.set(
+              (col - 1) * 1.15 + (Math.random() - 0.5) * 0.2,
+              1.05 + row * 1.08 + (Math.random() - 0.5) * 0.15,
+              -11.85
+            );
+            shard.rotation.set(Math.random() * 2, Math.random() * 2, Math.random() * 2);
+            stageGroup.add(shard);
+            iceShards.push(shard);
+          }
+
+          setCam(0, 2.75, -5.2, 0, 2.65, -12.6);
+
+          function shatterShard(shard) {
+            if (!shard || !shard.visible || iceDone) return;
+            var wp = new THREE.Vector3();
+            shard.getWorldPosition(wp);
+            shard.visible = false;
+            var posIdx = iceShards.indexOf(shard);
+            if (posIdx !== -1) iceShards.splice(posIdx, 1);
+            shattered++;
+            addMagic(4);
+            tone(420 + shattered * 35, 90);
+            triggerShake(0.28, 0.14);
+            spawnBurst(0x8be4ff, wp, 24, 5.5);
+            setStatus("Ice Breaker: " + shattered + "/12 Shattered");
+            if (shattered >= 12 || iceShards.length === 0) {
+              iceDone = true;
+              completeChapter(idx);
+            }
+          }
+
+          function shatterNearest() {
+            if (iceShards.length > 0) shatterShard(iceShards[0]);
+          }
+
+          var onIceKey = function (e) {
+            if (e.code === "Space" || e.code === "Enter") {
+              e.preventDefault();
+              shatterNearest();
+            }
+          };
+          window.addEventListener("keydown", onIceKey);
+
+          setStatus("Ice Breaker: 0/12 Shattered");
+          setUI({
+            eye: "Chapter 1 of 11 • Frozen Door",
+            title: "Shatter the Frost!",
+            prompt: "Click or tap the 12 glowing 3D ice crystals sealing the carriage door — or press Space / Enter to shatter the nearest one.",
+            hint: "Click a crystal • Space / Enter = shatter nearest",
+            actions: [
+              { label: "⚡ Shatter Crystal (Space)", cls: "blue", onClick: shatterNearest },
+              backBtn
+            ]
+          });
+
+          activeMG = {
+            trees: carriage.trees,
+            update: function (dt) {
+              for (var k = 0; k < iceShards.length; k++) {
+                iceShards[k].rotation.y += dt * (0.9 + (k % 3) * 0.25);
+              }
+              for (var t = 0; t < carriage.trees.length; t++) {
+                carriage.trees[t].position.z += dt * 14;
+                if (carriage.trees[t].position.z > 18) carriage.trees[t].position.z = -24;
+              }
+            },
+            onClick: function (ndc) {
+              if (iceShards.length === 0) return;
+              raycaster.setFromCamera(ndc, camera);
+              var hits = raycaster.intersectObjects(iceShards, false);
+              if (hits.length > 0) {
+                shatterShard(hits[0].object);
+                return;
+              }
+              // Generous screen-space fallback so the last crystal is always breakable
+              var best = null, bestDist = 0.26;
+              var proj = new THREE.Vector3();
+              for (var k = 0; k < iceShards.length; k++) {
+                iceShards[k].getWorldPosition(proj);
+                proj.project(camera);
+                var d = Math.hypot(proj.x - ndc.x, proj.y - ndc.y);
+                if (d < bestDist) { bestDist = d; best = iceShards[k]; }
+              }
+              if (best) shatterShard(best);
+            },
+            cleanup: function () { window.removeEventListener("keydown", onIceKey); }
+          };
+        }
+
+        // ---------------------------------------------------------------
+        // CH 2: RUNE MEMORY
+        // ---------------------------------------------------------------
+        else if (ch.mg === "runes") {
+          scene.fog.color.setHex(0x0c1124);
+          scene.background.setHex(0x060814);
+          var defs = [
+            { col: 0xf5c96b }, { col: 0x52c7f7 }, { col: 0xe04f5f }, { col: 0x99f0ff }
+          ];
+          var runes = [], seq = [], useq = [], lock = true;
+          var seqToken = 0;
+          for (var i = 0; i < defs.length; i++) {
+            var m = new THREE.Mesh(
+              new THREE.OctahedronGeometry(0.92),
+              new THREE.MeshStandardMaterial({
+                color: defs[i].col, emissive: defs[i].col, emissiveIntensity: 0.22,
+                roughness: 0.25, metalness: 0.4
+              })
+            );
+            m.position.set((i - 1.5) * 2.55, 2.5, 0);
+            m.userData = { idx: i, col: defs[i].col, glow: 0 };
+            stageGroup.add(m);
+            runes.push(m);
+          }
+          setCam(0, 2.8, 8.8, 0, 2.5, 0);
+
+          function playSeq() {
+            var token = ++seqToken;
+            lock = true;
+            useq = [];
+            seq = [0, 1, 2, 3].sort(function () { return Math.random() - 0.5; }).slice(0, 3);
+            setStatus("Watch the 3-step rune sequence…");
+            seq.forEach(function (ri, step) {
+              setTimeout(function () {
+                if (token !== seqToken || mode !== "mg") return;
+                runes[ri].userData.glow = 1.0;
+                tone(340 + ri * 95, 160);
+                spawnBurst(runes[ri].userData.col, runes[ri].position, 18, 3.6);
+                if (step === 2) {
+                  setTimeout(function () {
+                    if (token !== seqToken || mode !== "mg") return;
+                    lock = false;
+                    setStatus("Your turn! Click the 3D runes in order.");
+                  }, 480);
+                }
+              }, 600 * (step + 1));
+            });
+          }
+
+          setStatus("Click 'Show Sequence' to begin");
+          setUI({
+            eye: "Chapter 2 of 11 • Rune Lock",
+            title: "Echo the 3D Runes",
+            prompt: "Watch the glowing 3-step sequence, then click the floating 3D runes in the exact same order.",
+            hint: "Show Sequence → watch → click the runes in order",
+            actions: [{ label: "Show Sequence", cls: "blue", onClick: playSeq }, backBtn]
+          });
+
+          activeMG = {
+            update: function (dt, t) {
+              for (var k = 0; k < runes.length; k++) {
+                var r = runes[k];
+                r.rotation.y += dt * 0.7;
+                r.position.y = 2.5 + Math.sin(t * 2 + k) * 0.2;
+                r.userData.glow = Math.max(0, r.userData.glow - dt * 2.2);
+                r.material.emissiveIntensity = 0.2 + r.userData.glow * 1.8;
+                var sc = 1 + r.userData.glow * 0.28;
+                r.scale.set(sc, sc, sc);
+              }
+            },
+            onClick: function (ndc) {
+              if (lock) return;
+              raycaster.setFromCamera(ndc, camera);
+              var hits = raycaster.intersectObjects(runes, false);
+              if (!hits.length) return;
+              var obj = hits[0].object;
+              obj.userData.glow = 1.0;
+              tone(340 + obj.userData.idx * 95, 100);
+              spawnBurst(obj.userData.col, obj.position, 22, 4.4);
+              useq.push(obj.userData.idx);
+              var step = useq.length - 1;
+              if (useq[step] !== seq[step]) {
+                tone(140, 220);
+                lock = true;
+                useq = [];
+                setStatus("Wrong rune! Click 'Show Sequence' to retry.");
+                return;
+              }
+              if (useq.length === seq.length) {
+                lock = true;
+                seqToken++;
+                completeChapter(idx);
+              }
+            },
+            cleanup: function () { seqToken++; }
+          };
+        }
+
+        // ---------------------------------------------------------------
+        // CH 3: CORRIDOR AMBUSH
+        // ---------------------------------------------------------------
+        else if (ch.mg === "whack") {
+          scene.fog.color.setHex(0x120a1f);
+          scene.background.setHex(0x07040d);
+          var portals = [], wisps = [], hitsCount = 0, wTimer = 0.1, whackDone = false;
+          for (var r = 0; r < 3; r++) {
+            for (var c = 0; c < 3; c++) {
+              var x = (c - 1) * 2.5, y = (1 - r) * 2.0 + 2.6;
+              var ring = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.08, 10, 28), new THREE.MeshBasicMaterial({ color: 0x52c7f7 }));
+              ring.position.set(x, y, 0); stageGroup.add(ring); portals.push(ring);
+              var wisp = new THREE.Mesh(
+                new THREE.IcosahedronGeometry(0.65, 1),
+                new THREE.MeshStandardMaterial({ color: 0xff6b81, emissive: 0xe04f5f, emissiveIntensity: 0.9 })
+              );
+              wisp.position.set(x, y, 0.45); wisp.visible = false;
+              stageGroup.add(wisp); wisps.push(wisp);
+            }
+          }
+          function popWisp() {
+            for (var i = 0; i < wisps.length; i++) wisps[i].visible = false;
+            wisps[Math.floor(Math.random() * wisps.length)].visible = true;
+            wTimer = 1.05;
+          }
+          popWisp();
+          setCam(0, 2.7, 9.4, 0, 2.5, 0);
+          setStatus("Wisp Ambush: Banished 0/5");
+          setUI({
+            eye: "Chapter 3 of 11 • Corridor Ambush",
+            title: "Banish 5 Shadow Wisps!",
+            prompt: "Click the glowing 3D wisps popping out of the 3×3 portal grid before they vanish.",
+            hint: "Click the glowing wisp — 5 to banish",
+            actions: [backBtn]
+          });
+
+          activeMG = {
+            update: function (dt, t) {
+              for (var i = 0; i < portals.length; i++) portals[i].rotation.z += dt * (i % 2 === 0 ? 1 : -1);
+              for (var j = 0; j < wisps.length; j++) {
+                if (wisps[j].visible) {
+                  wisps[j].rotation.y += dt * 3;
+                  wisps[j].position.z = 0.5 + Math.sin(t * 10) * 0.1;
+                }
+              }
+              if (whackDone) return;
+              wTimer -= dt;
+              if (wTimer <= 0) popWisp();
+            },
+            onClick: function (ndc) {
+              if (whackDone) return;
+              raycaster.setFromCamera(ndc, camera);
+              var hits = raycaster.intersectObjects(wisps, false);
+              if (!hits.length || !hits[0].object.visible) return;
+              hits[0].object.visible = false;
+              hitsCount++;
+              addMagic(8);
+              tone(660, 90);
+              spawnBurst(0xff7a88, hits[0].point, 28, 5.8);
+              setStatus("Wisp Ambush: Banished " + hitsCount + "/5");
+              if (hitsCount >= 5) {
+                whackDone = true;
+                completeChapter(idx);
+              } else popWisp();
+            }
+          };
+        }
+
+        // ---------------------------------------------------------------
+        // CH 4: ROOF BALANCE
+        // ---------------------------------------------------------------
+        else if (ch.mg === "balance") {
+          scene.fog.color.setHex(0x0a1c33);
+          scene.background.setHex(0x040d17);
+          var roof = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.8, 28), new THREE.MeshStandardMaterial({ color: 0xdff2ff, roughness: 0.9 }));
+          roof.position.set(0, 0, -4); stageGroup.add(roof);
+          var bar = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.22, 0.22), new THREE.MeshStandardMaterial({ color: 0xcd8c52, metalness: 0.7 }));
+          bar.position.set(0, 3.0, 0); stageGroup.add(bar);
+          var zone = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.7, 0.45), new THREE.MeshBasicMaterial({ color: 0x52c7f7, transparent: true, opacity: 0.48 }));
+          zone.position.set(0, 3.0, 0); stageGroup.add(zone);
+          var marker = new THREE.Mesh(new THREE.OctahedronGeometry(0.48), new THREE.MeshStandardMaterial({ color: 0xf5c96b, emissive: 0xf5c96b, emissiveIntensity: 0.8 }));
+          marker.position.set(0, 3.0, 0); stageGroup.add(marker);
+          setCam(0, 3.5, 8.2, 0, 2.5, -1);
+
+          var bx = 0, bdir = 1, done = false;
+          function lockIn() {
+            if (done) return;
+            if (Math.abs(bx) <= 1.1) {
+              done = true;
+              spawnBurst(0x52c7f7, marker.position, 42, 6);
+              completeChapter(idx);
+            } else {
+              tone(150, 160);
+              triggerShake(0.3, 0.16);
+              setStatus("Missed! Lock in inside the BLUE wind-pocket!");
+            }
+          }
+          var onBalKey = function (e) {
+            if (e.code === "Space") { e.preventDefault(); lockIn(); }
+          };
+          window.addEventListener("keydown", onBalKey);
+          setStatus("Roof Balance: Click or press Space inside the blue zone!");
+          setUI({
+            eye: "Chapter 4 of 11 • Roof Balance",
+            title: "Hold Your Balance!",
+            prompt: "Click LOCK IN! (or press Space) when the gold crystal enters the blue wind-pocket.",
+            hint: "Space / Click = lock in",
+            actions: [{ label: "LOCK IN!", cls: "blue", onClick: lockIn }, backBtn]
+          });
+
+          activeMG = {
+            update: function (dt) {
+              if (done) return;
+              bx += bdir * dt * 6.2;
+              if (bx > 3.4) bdir = -1;
+              if (bx < -3.4) bdir = 1;
+              marker.position.x = bx;
+              marker.rotation.y += dt * 3;
+            },
+            onClick: function () { lockIn(); },
+            cleanup: function () { window.removeEventListener("keydown", onBalKey); }
+          };
+        }
+
+        // ---------------------------------------------------------------
+        // CH 5: FORBIDDEN FOREST PAIRS
+        // ---------------------------------------------------------------
+        else if (ch.mg === "pairs") {
+          scene.fog.color.setHex(0x05181a);
+          scene.background.setHex(0x030e10);
+          var syms = [
+            { ic: "🦌", col: "#52c7f7" }, { ic: "❄️", col: "#a6e6ff" },
+            { ic: "🦅", col: "#f5c96b" }, { ic: "✨", col: "#ffe6a3" }
+          ];
+          var deck = syms.concat(syms).sort(function () { return Math.random() - 0.5; });
+          var backTex = makeTextTexture("?", "#0c2340", "#52c7f7", "#cd8c52", 256);
+          var cards = [], first = null, pLock = false, matched = 0, pairsDone = false;
+
+          for (var i = 0; i < deck.length; i++) {
+            var rr = Math.floor(i / 4), cc = i % 4;
+            var frontTex = makeTextTexture(deck[i].ic, "#11375c", deck[i].col, "#f5c96b", 256);
+            var mats = [
+              new THREE.MeshStandardMaterial({ color: 0xcd8c52 }),
+              new THREE.MeshStandardMaterial({ color: 0xcd8c52 }),
+              new THREE.MeshStandardMaterial({ color: 0xcd8c52 }),
+              new THREE.MeshStandardMaterial({ color: 0xcd8c52 }),
+              new THREE.MeshBasicMaterial({ map: backTex }),
+              new THREE.MeshBasicMaterial({ map: frontTex })
+            ];
+            var card = new THREE.Mesh(new THREE.BoxGeometry(1.72, 2.2, 0.22), mats);
+            card.position.set((cc - 1.5) * 2.15, (0.5 - rr) * 2.6 + 2.5, 0);
+            card.userData = { sym: deck[i].ic, flipped: false, matched: false, rotY: 0, targetRot: 0 };
+            stageGroup.add(card); cards.push(card);
+          }
+          setCam(0, 2.7, 9.8, 0, 2.5, 0);
+          setStatus("Forest Pairs: 0/4 Matched");
+          setUI({
+            eye: "Chapter 5 of 11 • Forbidden Forest",
+            title: "Match the 3D Rune Cards",
+            prompt: "Click the floating 3D cards to flip them and match all 4 Patronus pairs!",
+            hint: "Click a card to flip it — find the matching pair",
+            actions: [backBtn]
+          });
+
+          activeMG = {
+            update: function (dt) {
+              for (var k = 0; k < cards.length; k++) {
+                var c = cards[k];
+                c.userData.rotY += (c.userData.targetRot - c.userData.rotY) * dt * 10;
+                c.rotation.y = c.userData.rotY;
+              }
+            },
+            onClick: function (ndc) {
+              if (pLock || pairsDone) return;
+              raycaster.setFromCamera(ndc, camera);
+              var hits = raycaster.intersectObjects(cards, false);
+              if (!hits.length) return;
+              var obj = hits[0].object;
+              var d = obj.userData;
+              if (d.flipped || d.matched) return;
+              d.flipped = true;
+              d.targetRot = Math.PI;
+              tone(480, 80);
+              if (!first) { first = obj; return; }
+              var a = first, b = obj;
+              if (a.userData.sym === b.userData.sym) {
+                a.userData.matched = b.userData.matched = true;
+                matched++;
+                first = null;
+                addMagic(10);
+                tone(720, 130);
+                spawnBurst(0x52c7f7, b.position, 24, 5);
+                setStatus("Forest Pairs: " + matched + "/4 Matched");
+                if (matched === 4) {
+                  pairsDone = true;
+                  completeChapter(idx);
+                }
+              } else {
+                pLock = true;
+                tone(170, 140);
+                setTimeout(function () {
+                  a.userData.flipped = b.userData.flipped = false;
+                  a.userData.targetRot = b.userData.targetRot = 0;
+                  first = null;
+                  pLock = false;
+                }, 680);
+              }
+            }
+          };
+        }
+
+        // ---------------------------------------------------------------
+        // CH 6: PATRONUS CHARGE
+        // ---------------------------------------------------------------
+        else if (ch.mg === "catch") {
+          scene.fog.color.setHex(0x051a1d);
+          scene.background.setHex(0x030e10);
+          var wand = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 2.2, 10), new THREE.MeshStandardMaterial({ color: 0xcd8c52 }));
+          var wTip = new THREE.Mesh(new THREE.SphereGeometry(0.25, 12, 12), new THREE.MeshBasicMaterial({ color: 0x52c7f7 }));
+          wTip.position.y = 1.15;
+          wand.add(wTip);
+          wand.position.set(0, 0.4, 0);
+          stageGroup.add(wand);
+          setCam(0, 3.0, 9.6, 0, 2.5, 0);
+
+          var items = [], caught = 0, spawnTimer = 0.2, catchDone = false;
+          setStatus("Patronus Charge: 0/8 Sparks");
+          setUI({
+            eye: "Chapter 6 of 11 • Patronus Charge",
+            title: "Catch 8 Silver Sparks!",
+            prompt: "Move your mouse / finger or use Left / Right arrows to steer your wand tip, catch silver sparks, and dodge the dark frost cubes.",
+            hint: "Mouse / finger / ← → to steer • avoid the dark cubes",
+            actions: [backBtn]
+          });
+
+          activeMG = {
+            onPointerMove: function (ndc) {
+              wand.position.x = Math.max(-5.0, Math.min(5.0, ndc.x * 5.6));
+            },
+            update: function (dt) {
+              if (moveKeys.left) wand.position.x = Math.max(-5.0, wand.position.x - dt * 8);
+              if (moveKeys.right) wand.position.x = Math.min(5.0, wand.position.x + dt * 8);
+              if (catchDone) return;
+
+              spawnTimer -= dt;
+              if (spawnTimer <= 0) {
+                spawnTimer = 0.55;
+                var bad = Math.random() < 0.26;
+                var m = new THREE.Mesh(
+                  bad ? new THREE.BoxGeometry(0.65, 0.65, 0.65) : new THREE.OctahedronGeometry(0.45),
+                  new THREE.MeshStandardMaterial({
+                    color: bad ? 0x1e4e6e : 0xdff6ff,
+                    emissive: bad ? 0x0b1f33 : 0x52c7f7,
+                    emissiveIntensity: 0.75
+                  })
+                );
+                m.position.set((Math.random() - 0.5) * 9.0, 7.0, 0);
+                m.userData = { vy: 3.4 + Math.random() * 1.9, bad: bad };
+                stageGroup.add(m); items.push(m);
+              }
+              for (var i = items.length - 1; i >= 0; i--) {
+                var it = items[i];
+                it.position.y -= it.userData.vy * dt;
+                it.rotation.x += dt * 2.4; it.rotation.y += dt * 2;
+                if (Math.abs(it.position.x - wand.position.x) < 1.05 &&
+                    Math.abs(it.position.y - (wand.position.y + 1.0)) < 0.95) {
+                  if (it.userData.bad) {
+                    caught = Math.max(0, caught - 1);
+                    tone(150, 140);
+                    spawnBurst(0x8be4ff, it.position, 18, 4);
+                  } else {
+                    caught++;
+                    addMagic(6);
+                    tone(660, 90);
+                    spawnBurst(0x52c7f7, it.position, 22, 5);
+                  }
+                  setStatus("Patronus Charge: " + caught + "/8 Sparks");
+                  stageGroup.remove(it);
+                  items.splice(i, 1);
+                  if (caught >= 8) {
+                    catchDone = true;
+                    completeChapter(idx);
+                  }
+                  continue;
+                }
+                if (it.position.y < -2) {
+                  stageGroup.remove(it);
+                  items.splice(i, 1);
+                }
+              }
+            }
+          };
+        }
+
+        // ---------------------------------------------------------------
+        // CH 7: SPELL SCRAMBLE (REPARO)
+        // ---------------------------------------------------------------
+        else if (ch.mg === "scramble") {
+          scene.fog.color.setHex(0x0d1528);
+          scene.background.setHex(0x050914);
+          var letters = ["P", "O", "R", "E", "R", "A"];
+          var blocks = [], built = "", scrambleDone = false;
+          for (var i = 0; i < letters.length; i++) {
+            var tex = makeTextTexture(letters[i], "#1a304d", "#ffe6a3", "#cd8c52", 256);
+            var b = new THREE.Mesh(
+              new THREE.BoxGeometry(1.32, 1.32, 1.32),
+              new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4, metalness: 0.35 })
+            );
+            b.position.set((i - 2.5) * 1.62, 2.0, 0);
+            b.userData = { letter: letters[i], used: false, home: b.position.clone(), target: b.position.clone() };
+            stageGroup.add(b); blocks.push(b);
+          }
+          function resetBlocks() {
+            built = "";
+            for (var k = 0; k < blocks.length; k++) {
+              blocks[k].userData.used = false;
+              blocks[k].userData.target.copy(blocks[k].userData.home);
+            }
+            setStatus("Spell Scramble: _ _ _ _ _ _");
+          }
+          setCam(0, 2.9, 9.6, 0, 2.4, 0);
+          setStatus("Spell Scramble: _ _ _ _ _ _");
+          setUI({
+            eye: "Chapter 7 of 11 • Spell Scramble",
+            title: "Spell REPARO!",
+            prompt: "Click the 6 floating 3D letter tiles in the correct order to cast the bridge-repair spell.",
+            hint: "Click the letters to spell the word",
+            actions: [
+              { label: "Reset Tiles", cls: "choice", onClick: resetBlocks },
+              backBtn
+            ]
+          });
+
+          activeMG = {
+            update: function (dt) {
+              for (var k = 0; k < blocks.length; k++) blocks[k].position.lerp(blocks[k].userData.target, dt * 8);
+            },
+            onClick: function (ndc) {
+              if (scrambleDone) return;
+              raycaster.setFromCamera(ndc, camera);
+              var hits = raycaster.intersectObjects(blocks, false);
+              if (!hits.length) return;
+              var obj = hits[0].object;
+              if (obj.userData.used) return;
+              var slot = built.length;
+              obj.userData.used = true;
+              built += obj.userData.letter;
+              obj.userData.target.set((slot - 2.5) * 1.55, 4.0, 0);
+              tone(460 + slot * 50, 90);
+              spawnBurst(0xf5c96b, obj.position, 18, 4);
+              setStatus("Spell Scramble: " + built.padEnd(6, "_").split("").join(" "));
+              if (built.length === 6) {
+                if (built === "REPARO") {
+                  scrambleDone = true;
+                  completeChapter(idx);
+                } else {
+                  tone(150, 200);
+                  setTimeout(resetBlocks, 480);
+                }
+              }
+            }
+          };
+        }
+
+        // ---------------------------------------------------------------
+        // CH 8: GOLDEN SNITCH
+        // ---------------------------------------------------------------
+        else if (ch.mg === "snitch") {
+          scene.fog.color.setHex(0x0b1629);
+          scene.background.setHex(0x050b16);
+          var snitch = new THREE.Group();
+          var ball = new THREE.Mesh(
+            new THREE.SphereGeometry(0.54, 20, 20),
+            new THREE.MeshStandardMaterial({ color: 0xf5c96b, metalness: 0.9, roughness: 0.15, emissive: 0x5c3e05 })
+          );
+          snitch.add(ball);
+          var wingGeo = new THREE.BoxGeometry(1.5, 0.12, 0.45);
+          var wingMat = new THREE.MeshBasicMaterial({ color: 0xfff6d6, transparent: true, opacity: 0.85 });
+          var wL = new THREE.Mesh(wingGeo, wingMat); wL.position.x = -0.95;
+          var wR = new THREE.Mesh(wingGeo, wingMat); wR.position.x = 0.95;
+          snitch.add(wL); snitch.add(wR);
+          snitch.position.set(0, 3.0, 0.5);
+          stageGroup.add(snitch);
+
+          var sTarget = new THREE.Vector3(0, 3, 0.5), sTimer = 0, sHits = 0, snitchDone = false;
+          setCam(0, 2.8, 9.6, 0, 2.6, 0);
+          setStatus("Golden Snitch: Caught 0/3");
+          setUI({
+            eye: "Chapter 8 of 11 • Golden Snitch",
+            title: "Catch the 3D Golden Snitch!",
+            prompt: "Click the flapping winged Snitch 3 times as it darts around the sky!",
+            hint: "Click the Snitch — 3 catches to win",
+            actions: [backBtn]
+          });
+
+          activeMG = {
+            update: function (dt, t) {
+              wL.rotation.z = Math.sin(t * 28) * 0.55;
+              wR.rotation.z = -Math.sin(t * 28) * 0.55;
+              if (snitchDone) return;
+              sTimer -= dt;
+              if (sTimer <= 0) {
+                sTimer = 1.05;
+                sTarget.set(
+                  (Math.random() - 0.5) * 7.2,
+                  1.4 + Math.random() * 3.2,
+                  (Math.random() - 0.5) * 2.0
+                );
+              }
+              snitch.position.lerp(sTarget, dt * 4.2);
+            },
+            onClick: function (ndc) {
+              if (snitchDone) return;
+              raycaster.setFromCamera(ndc, camera);
+              var hits = raycaster.intersectObjects([ball, wL, wR], false);
+              if (!hits.length) return;
+              sHits++;
+              addMagic(12);
+              tone(760, 120);
+              spawnBurst(0xf5c96b, hits[0].point, 34, 6);
+              sTimer = 0;
+              setStatus("Golden Snitch: Caught " + sHits + "/3");
+              if (sHits >= 3) {
+                snitchDone = true;
+                completeChapter(idx);
+              }
+            }
+          };
+        }
+
+        // ---------------------------------------------------------------
+        // CH 9: RAVENCLAW RIDDLE
+        // ---------------------------------------------------------------
+        else if (ch.mg === "riddle") {
+          scene.fog.color.setHex(0x09162e);
+          scene.background.setHex(0x040b18);
+          var doorL = new THREE.Mesh(
+            new THREE.BoxGeometry(3.2, 7, 0.4),
+            new THREE.MeshStandardMaterial({ color: 0x0e2a4d, roughness: 0.5 })
+          );
+          doorL.position.set(-1.7, 2.8, -1); stageGroup.add(doorL);
+          var doorR = doorL.clone(); doorR.position.x = 1.7; stageGroup.add(doorR);
+          var ring = new THREE.Mesh(
+            new THREE.TorusGeometry(1.15, 0.16, 14, 32),
+            new THREE.MeshStandardMaterial({ color: 0xcd8c52, metalness: 0.85, roughness: 0.2 })
+          );
+          ring.position.set(0, 3.0, 0.2); stageGroup.add(ring);
+          var gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.62), new THREE.MeshBasicMaterial({ color: 0x52c7f7 }));
+          gem.position.set(0, 3.0, 0.2); stageGroup.add(gem);
+          setCam(0, 2.8, 8.8, 0, 2.8, 0);
+
+          var riddleDone = false;
+          function answerRiddle(correct) {
+            if (riddleDone) return;
+            if (correct) {
+              riddleDone = true;
+              completeChapter(idx);
+            } else {
+              tone(160, 160);
+              setStatus("The eagle shakes its head — try again!");
+            }
+          }
+
+          setStatus("Answer the Bronze Eagle Knocker’s Riddle");
+          setUI({
+            eye: "Chapter 9 of 11 • Eagle Knocker",
+            title: "The Bronze Eagle’s Riddle",
+            prompt: "“I have no wings, yet I can fly. I have no eyes, yet I can cry. Whenever I go, darkness flies.” — What am I?",
+            hint: "Choose the correct answer to unlock the door",
+            actions: [
+              { label: "🦉 An Owl", cls: "choice", onClick: function () { answerRiddle(false); } },
+              { label: "☁️ A Cloud", cls: "blue", onClick: function () { answerRiddle(true); } },
+              { label: "⚡ A Spell", cls: "choice", onClick: function () { answerRiddle(false); } },
+              backBtn
+            ]
+          });
+          activeMG = {
+            update: function (dt, t) {
+              gem.rotation.y += dt * 1.4;
+              ring.rotation.x = Math.sin(t * 1.8) * 0.18;
+            }
+          };
+        }
+
+        // ---------------------------------------------------------------
+        // CH 10: BOSS BATTLE — FROST DEMENTOR KING
+        // ---------------------------------------------------------------
+        else if (ch.mg === "boss") {
+          scene.fog.color.setHex(0x220812);
+          scene.background.setHex(0x14040a);
+          var boss = new THREE.Group();
+          boss.position.set(0, 2.9, -2.5);
+          var cloakMat = new THREE.MeshStandardMaterial({ color: 0x0b0e18, roughness: 0.7, metalness: 0.35 });
+          var body = new THREE.Mesh(new THREE.ConeGeometry(2.3, 6.2, 12), cloakMat);
+          body.rotation.x = Math.PI; boss.add(body);
+          var head = new THREE.Mesh(new THREE.SphereGeometry(1.15, 16, 16), cloakMat);
+          head.position.y = 3.2; boss.add(head);
+          var crown = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.12, 8, 16), new THREE.MeshBasicMaterial({ color: 0x52c7f7 }));
+          crown.rotation.x = Math.PI / 2; crown.position.y = 4.25; boss.add(crown);
+          [-0.4, 0.4].forEach(function (ex) {
+            var eye = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), new THREE.MeshBasicMaterial({ color: 0x52c7f7 }));
+            eye.position.set(ex, 3.3, 1.0); boss.add(eye);
+          });
+          stageGroup.add(boss);
+          setCam(0, 2.6, 9.5, 0, 2.9, -2.5);
+
+          var bossHP = 100, heroHP = 100, knock = 0, bFlash = 0, beams = [];
+          function updateBossHUD() {
+            setStatus("BOSS BATTLE: Frost Dementor King",
+              '<div class="hp-row"><span style="color:#ff9f43">Boss HP</span><span>' + bossHP + '/100</span></div>' +
+              '<div class="hp-wrap"><div class="hp-fill hp-boss" style="width:' + bossHP + '%"></div></div>' +
+              '<div class="hp-row" style="margin-top:4px"><span style="color:#52c7f7">You</span><span>' + heroHP + '/100</span></div>' +
+              '<div class="hp-wrap"><div class="hp-fill hp-hero" style="width:' + heroHP + '%"></div></div>');
+          }
+          function fireBeam(colHex) {
+            var b = new THREE.Mesh(new THREE.SphereGeometry(0.48, 14, 14), new THREE.MeshBasicMaterial({ color: colHex }));
+            b.position.set(0.4, 1.1, 4.8);
+            b.userData = { colHex: colHex };
+            stageGroup.add(b); beams.push(b);
+          }
+          function cast(dmg, heal, colHex, msg) {
+            if (bossHP <= 0) return;
+            bossHP = Math.max(0, bossHP - dmg);
+            heroHP = Math.min(100, heroHP + heal);
+            if (bossHP > 0) heroHP = Math.max(15, heroHP - (heal > 0 ? 5 : 14));
+            if (dmg > 0) fireBeam(colHex);
+            else spawnBurst(colHex, new THREE.Vector3(0, 1.5, 4.5), 26, 4);
+            tone(dmg > 0 ? 480 : 660, 140);
+            addMagic(10);
+            flashScreen();
+            updateBossHUD();
+            setUI({
+              eye: "Chapter 10 of 11 • Boss Arena",
+              title: msg,
+              prompt: bossHP <= 0 ? "The Frost Dementor King shatters!" : "Choose your next spell!",
+              hint: "Spells cost nothing — just pick wisely",
+              actions: bossHP <= 0 ? [] : [
+                { label: "⚡ Stupefy (-22)", cls: "crimson", onClick: function () { cast(22, 0, 0xff7a88, "Stupefy hits! The King staggers!"); } },
+                { label: "✨ Patronus (-30)", cls: "blue", onClick: function () { cast(30, 0, 0x52c7f7, "Expecto Patronum! Massive blast!"); } },
+                { label: "🛡️ Protego (+25 HP)", cls: "emerald", onClick: function () { cast(0, 25, 0x2ed573, "Protego blocks the chill (+25 HP)!"); } },
+                backBtn
+              ]
+            });
+            if (bossHP <= 0) setTimeout(function () { completeChapter(idx); }, 950);
+          }
+
+          updateBossHUD();
+          setUI({
+            eye: "Chapter 10 of 11 • Boss Arena",
+            title: "Frost Dementor King",
+            prompt: "Cast Stupefy, Expecto Patronum, or Protego to defeat the boss!",
+            hint: "Choose a spell — Patronus hits hardest",
+            actions: [
+              { label: "⚡ Stupefy (-22)", cls: "crimson", onClick: function () { cast(22, 0, 0xff7a88, "Stupefy hits! The King staggers!"); } },
+              { label: "✨ Patronus (-30)", cls: "blue", onClick: function () { cast(30, 0, 0x52c7f7, "Expecto Patronum! Massive blast!"); } },
+              { label: "🛡️ Protego (+25 HP)", cls: "emerald", onClick: function () { cast(0, 25, 0x2ed573, "Protego blocks the chill (+25 HP)!"); } },
+              backBtn
+            ]
+          });
+
+          activeMG = {
+            update: function (dt, t) {
+              boss.position.y = 2.9 + Math.sin(t * 1.8) * 0.4;
+              boss.position.z = -2.5 - knock;
+              knock = Math.max(0, knock - dt * 6);
+              if (bFlash > 0) {
+                bFlash -= dt;
+                body.material.emissive.setHex(0x52c7f7);
+                body.material.emissiveIntensity = bFlash * 4;
+              } else {
+                body.material.emissiveIntensity = 0;
+              }
+              for (var i = beams.length - 1; i >= 0; i--) {
+                var b = beams[i];
+                b.position.z -= dt * 24;
+                b.position.y += dt * 4.8;
+                if (b.position.z <= -2.0) {
+                  spawnBurst(b.userData.colHex, b.position, 42, 7);
+                  triggerShake(0.6, 0.3);
+                  knock = 1.4;
+                  bFlash = 0.25;
+                  stageGroup.remove(b);
+                  beams.splice(i, 1);
+                }
+              }
+            }
+          };
+        }
+
+        // ---------------------------------------------------------------
+        // CH 11: CONSTELLATION SEAL
+        // ---------------------------------------------------------------
+        else if (ch.mg === "stars") {
+          scene.fog.color.setHex(0x061530);
+          scene.background.setHex(0x030b1c);
+          var pts = [
+            new THREE.Vector3(-3.6, 3.6, 0),
+            new THREE.Vector3(0.0, 4.9, -0.5),
+            new THREE.Vector3(3.6, 3.2, 0),
+            new THREE.Vector3(0.2, 1.4, 0.4)
+          ];
+          var stars = [], nextStar = 1, lastPos = null, starsDone = false;
+          for (var i = 0; i < pts.length; i++) {
+            var sg = new THREE.Group();
+            var core = new THREE.Mesh(new THREE.OctahedronGeometry(0.68), new THREE.MeshBasicMaterial({ color: 0xf5c96b }));
+            core.userData = { num: i + 1 };
+            sg.add(core);
+            var tex = makeTextTexture(String(i + 1), "transparent", "#ffffff", "transparent", 128);
+            var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+            sp.scale.set(1.1, 1.1, 1);
+            sp.position.set(0, 1.0, 0);
+            sg.add(sp);
+            sg.position.copy(pts[i]);
+            stageGroup.add(sg);
+            stars.push(core);
+          }
+          setCam(0, 3.1, 10.6, 0, 3.1, 0);
+          setStatus("Constellation Seal: Click Star 1");
+          setUI({
+            eye: "Chapter 11 of 11 • Observation Car",
+            title: "Connect the 4 Stars!",
+            prompt: "Click the 3D stars in order 1 → 2 → 3 → 4 to ignite the Ravenclaw Christmas Crest!",
+            hint: "Click the stars in numerical order",
+            actions: [backBtn]
+          });
+
+          activeMG = {
+            update: function (dt) {
+              for (var k = 0; k < stars.length; k++) {
+                stars[k].rotation.y += dt * 1.4;
+                stars[k].rotation.x += dt * 0.7;
+              }
+            },
+            onClick: function (ndc) {
+              if (starsDone) return;
+              raycaster.setFromCamera(ndc, camera);
+              var hits = raycaster.intersectObjects(stars, false);
+              if (!hits.length) return;
+              var obj = hits[0].object;
+              if (obj.userData.num === nextStar) {
+                obj.material.color.setHex(0x52c7f7);
+                var wp = new THREE.Vector3();
+                obj.getWorldPosition(wp);
+                spawnBurst(0x52c7f7, wp, 28, 5.5);
+                tone(520 + nextStar * 90, 120);
+                if (lastPos) {
+                  var lineGeo = new THREE.BufferGeometry().setFromPoints([lastPos, wp]);
+                  stageGroup.add(new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0x52c7f7 })));
+                }
+                lastPos = wp;
+                nextStar++;
+                setStatus(nextStar <= 4 ? "Constellation Seal: Click Star " + nextStar : "Ravenclaw Crest Unlocked!");
+                if (nextStar > 4) {
+                  starsDone = true;
+                  setTimeout(function () { completeChapter(idx); }, 450);
+                }
+              } else {
+                tone(150, 140);
+              }
+            }
+          };
+        }
+      }
+
+      // =========================================================================
+      // INPUT HANDLERS (KEYBOARD, POINTER, MOBILE D-PAD)
+      // =========================================================================
+      window.addEventListener("keydown", function (e) {
+        if (e.code === "KeyW" || e.code === "ArrowUp") moveKeys.up = true;
+        if (e.code === "KeyS" || e.code === "ArrowDown") moveKeys.down = true;
+        if (e.code === "KeyA" || e.code === "ArrowLeft") moveKeys.left = true;
+        if (e.code === "KeyD" || e.code === "ArrowRight") moveKeys.right = true;
+        if (e.code === "KeyE" && mode === "hub" && nearbyStationIdx !== -1) {
+          showChoice(nearbyStationIdx);
+        }
+      });
+      window.addEventListener("keyup", function (e) {
+        if (e.code === "KeyW" || e.code === "ArrowUp") moveKeys.up = false;
+        if (e.code === "KeyS" || e.code === "ArrowDown") moveKeys.down = false;
+        if (e.code === "KeyA" || e.code === "ArrowLeft") moveKeys.left = false;
+        if (e.code === "KeyD" || e.code === "ArrowRight") moveKeys.right = false;
+      });
+
+      var dpBtns = document.querySelectorAll(".dp-btn");
+      for (var di = 0; di < dpBtns.length; di++) {
+        (function (btn) {
+          var dir = btn.getAttribute("data-dir");
+          function down(e) {
+            e.preventDefault();
+            if (dir === "act") {
+              if (mode === "hub" && nearbyStationIdx !== -1) showChoice(nearbyStationIdx);
+            } else moveKeys[dir] = true;
+          }
+          function up(e) {
+            e.preventDefault();
+            if (dir !== "act") moveKeys[dir] = false;
+          }
+          btn.addEventListener("pointerdown", down);
+          btn.addEventListener("pointerup", up);
+          btn.addEventListener("pointerleave", up);
+          btn.addEventListener("pointercancel", up);
+        })(dpBtns[di]);
+      }
+
+      canvas.addEventListener("pointermove", function (e) {
+        pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        if (activeMG && activeMG.onPointerMove) activeMG.onPointerMove(pointerNDC, e);
+      });
+
+      canvas.addEventListener("pointerdown", function (e) {
+        pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        if (mode === "mg" && activeMG && activeMG.onClick) {
+          activeMG.onClick(pointerNDC, e);
+        } else if (mode === "hub") {
+          raycaster.setFromCamera(pointerNDC, camera);
+          var stationMeshes = [];
+          for (var i = 0; i < hubStations.length; i++) {
+            stationMeshes.push(hubStations[i].orb, hubStations[i].ring);
+          }
+          var sHits = raycaster.intersectObjects(stationMeshes, false);
+          if (sHits.length > 0 && sHits[0].object.userData.stationIdx !== undefined) {
+            showChoice(sHits[0].object.userData.stationIdx);
+            return;
+          }
+          if (hubFloor) {
+            var fHits = raycaster.intersectObject(hubFloor, false);
+            if (fHits.length > 0) {
+              playerTarget.set(
+                Math.max(-2.4, Math.min(2.4, fHits[0].point.x)),
+                0,
+                Math.max(-27.5, Math.min(27.5, fHits[0].point.z))
+              );
+            }
+          }
+        }
+      });
+
+      $("proxPrompt").onclick = function () {
+        if (mode === "hub" && nearbyStationIdx !== -1) showChoice(nearbyStationIdx);
+      };
+
+      $("tpBtn").onclick = function () { warpToNextStation(); };
+
+      $("startBtn").onclick = function () {
+        startAmbience();
+        tone(520, 140);
+        enterHub();
+      };
+
+      // =========================================================================
+      // MAIN 60FPS RENDER LOOP
+      // =========================================================================
+      buildHubWorld();
+      hubGroup.visible = true;
+      stageGroup.visible = false;
+      setCam(0, 3.4, 29.4, 0, 2.0, 18);
+
+      var prevTime = performance.now();
+      var stepAccum = 0;
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        var dt = Math.min(0.05, (now - prevTime) / 1000);
+        prevTime = now;
+        var t = now * 0.001;
+
+        // Scroll outside pine trees to sell the moving train illusion
+        if (hubGroup.visible) {
+          for (var ti = 0; ti < hubTrees.length; ti++) {
+            hubTrees[ti].position.z += dt * 16;
+            if (hubTrees[ti].position.z > 36) hubTrees[ti].position.z = -38;
+          }
+          for (var sci = 0; sci < hubSconces.length; sci++) {
+            hubSconces[sci].scale.setScalar(0.92 + Math.sin(t * 7 + sci) * 0.08);
+          }
+          for (var hi = 0; hi < hubStations.length; hi++) {
+            hubStations[hi].orb.rotation.y += dt * 1.4;
+            hubStations[hi].orb.position.y = 1.45 + Math.sin(t * 2.5 + hi) * 0.14;
+            hubStations[hi].ring.rotation.z += dt * 0.4;
+          }
+        }
+
+        // Intro camera drift
+        if (mode === "intro") {
+          camera.position.set(Math.sin(t * 0.25) * 1.4, 3.2 + Math.sin(t * 0.4) * 0.25, 29.8);
+          camera.lookAt(0, 2.1, 14);
+        } else if (mode === "hub" && playerGroup) {
+          var prevX = playerPos.x, prevZ = playerPos.z;
+          var mx = 0, mz = 0;
+          if (moveKeys.left) mx -= 1;
+          if (moveKeys.right) mx += 1;
+          if (moveKeys.up) mz -= 1;
+          if (moveKeys.down) mz += 1;
+
+          var speed = 7.2;
+          if (mx !== 0 || mz !== 0) {
+            var len = Math.hypot(mx, mz);
+            mx /= len; mz /= len;
+            playerPos.x = Math.max(-2.4, Math.min(2.4, playerPos.x + mx * speed * dt));
+            playerPos.z = Math.max(-27.5, Math.min(27.5, playerPos.z + mz * speed * dt));
+            playerTarget.copy(playerPos);
+            playerAngle = Math.atan2(mx, mz);
+          } else {
+            var dx = playerTarget.x - playerPos.x;
+            var dz = playerTarget.z - playerPos.z;
+            var dist = Math.hypot(dx, dz);
+            if (dist > 0.12) {
+              var step = Math.min(dist, speed * dt);
+              playerPos.x += (dx / dist) * step;
+              playerPos.z += (dz / dist) * step;
+              playerAngle = Math.atan2(dx, dz);
+            }
+          }
+
+          // Footsteps
+          var moved = Math.hypot(playerPos.x - prevX, playerPos.z - prevZ);
+          if (moved > 0.0005) {
+            stepAccum += moved;
+            if (stepAccum > 0.85) { stepAccum = 0; playFootstep(); }
+          }
+
+          playerGroup.position.copy(playerPos);
+          playerGroup.rotation.y = playerAngle;
+
+          camGoalPos.set(
+            playerPos.x * 0.45,
+            3.6,
+            Math.min(29.6, playerPos.z + 6.4)
+          );
+          camGoalLook.set(playerPos.x * 0.6, 1.8, playerPos.z - 2.6);
+
+          // Proximity check for chapter stations
+          nearbyStationIdx = -1;
+          var bestD = 2.6;
+          for (var si = 0; si < hubStations.length; si++) {
+            var d = Math.hypot(playerPos.x - hubStations[si].x, playerPos.z - hubStations[si].z);
+            if (d < bestD) { bestD = d; nearbyStationIdx = si; }
+          }
+          var pEl = $("proxPrompt");
+          if (nearbyStationIdx !== -1) {
+            var nch = CHAPTERS[nearbyStationIdx];
+            pEl.textContent = "Press E or Click: " + nch.icon + " " + nch.title;
+            pEl.classList.add("on");
+          } else {
+            pEl.classList.remove("on");
+          }
+        }
+
+        if (mode !== "intro") {
+          camera.position.lerp(camGoalPos, dt * 4.5);
+          camLookCurrent.lerp(camGoalLook, dt * 4.5);
+          if (shakeTime > 0) {
+            shakeTime -= dt;
+            camera.position.x += (Math.random() - 0.5) * shakeAmp;
+            camera.position.y += (Math.random() - 0.5) * shakeAmp;
+          }
+          camera.lookAt(camLookCurrent);
+        }
+
+        // Drifting snow
+        var sArr = snowGeo.attributes.position.array;
+        for (var i = 0; i < snowCount; i++) {
+          sArr[i * 3 + 1] -= dt * (1.2 + (i % 3) * 0.45);
+          sArr[i * 3 + 2] += dt * 4.5;
+          if (sArr[i * 3 + 1] < -2) sArr[i * 3 + 1] = 22;
+          if (sArr[i * 3 + 2] > 38) sArr[i * 3 + 2] = -38;
+        }
+        snowGeo.attributes.position.needsUpdate = true;
+
+        // Active mini-game / finale update
+        if (activeMG && activeMG.update) activeMG.update(dt, t);
+
+        // Particle bursts
+        for (var bi = bursts.length - 1; bi >= 0; bi--) {
+          var b = bursts[bi];
+          b.userData.life -= dt * 1.25;
+          if (b.userData.life <= 0) {
+            scene.remove(b);
+            b.geometry.dispose();
+            b.material.dispose();
+            bursts.splice(bi, 1);
+            continue;
+          }
+          var arr = b.geometry.attributes.position.array;
+          var vel = b.userData.vel;
+          for (var j = 0; j < vel.length; j += 3) {
+            arr[j] += vel[j] * dt;
+            arr[j + 1] += vel[j + 1] * dt;
+            arr[j + 2] += vel[j + 2] * dt;
+            vel[j + 1] -= 3.0 * dt;
+          }
+          b.geometry.attributes.position.needsUpdate = true;
+          b.material.opacity = b.userData.life;
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
