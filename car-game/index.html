@@ -80,7 +80,7 @@
     .features { font-size:10px; letter-spacing:1.5px; opacity:.55; margin-top:10px; line-height:1.6; }
     #touch { position:fixed; inset:0; z-index:15; display:none; pointer-events:none; }
     #touch.on { display:block; }
-    .tbtn { position:absolute; pointer-events:auto; width:66px; height:66px; border-radius:50%; border:2px solid rgba(255,255,255,.35);
+    .tbtn { position:absolute; pointer-events:auto; touch-action:none; user-select:none; -webkit-user-select:none; width:66px; height:66px; border-radius:50%; border:2px solid rgba(255,255,255,.35);
       background:rgba(10,16,34,.6); color:#fff; font-size:20px; font-weight:900; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(6px); }
     .tbtn:active { background:rgba(0,229,255,.45); }
     #tLeft { left:18px; bottom:110px; } #tRight { left:98px; bottom:110px; }
@@ -58347,8 +58347,8 @@ const { buildCar } = __mod_car;
 const { PlayerCar, AICar, wrapDelta } = __mod_physics;
 const { Sound } = __mod_audio;
 const $ = id => document.getElementById(id);
-const NET_SUPABASE_URL = 'https://xdlkdschlazixnqlqjcz.supabase.co';
-const NET_SUPABASE_KEY = 'sb_publishable_MgrQ9tY3nkco7VDDnz00ew_wn_LuLKo';
+const NET_SUPABASE_URL = 'https://dpgvqpbbwtelhzmuhxlc.supabase.co';
+const NET_SUPABASE_KEY = 'sb_publishable_bQzJ72_4KFc9dN78wbJGyA_QD3sLcbC';
 const clamp = THREE.MathUtils.clamp;
 function fmt(s) {
   if (!isFinite(s)) return '--:--.--';
@@ -58513,6 +58513,33 @@ const readInput = () => ({
   brake: !!(keys.KeyS || keys.ArrowDown || touch.brake),
   boost: !!(keys.ShiftLeft || keys.ShiftRight || touch.boost),
   drift: !!(keys.Space || touch.drift),
+});
+const touchHoldMap = { tLeft: 'left', tRight: 'right', tGas: 'gas', tBrake: 'brake', tBoost: 'boost', tDrift: 'drift' };
+for (const [id, action] of Object.entries(touchHoldMap)) {
+  const button = $(id);
+  if (!button) continue;
+  button.addEventListener('pointerdown', event => {
+    event.preventDefault();
+    try { button.setPointerCapture(event.pointerId); } catch {}
+    touch[action] = true;
+  }, { passive: false });
+  const release = event => { event.preventDefault(); touch[action] = false; };
+  button.addEventListener('pointerup', release, { passive: false });
+  button.addEventListener('pointercancel', release, { passive: false });
+  button.addEventListener('lostpointercapture', () => { touch[action] = false; });
+}
+const autoButton = $('tAuto');
+autoButton.addEventListener('pointerdown', event => {
+  event.preventDefault();
+  touch.auto = !touch.auto;
+  autoButton.textContent = `AUTO: ${touch.auto ? 'ON' : 'OFF'}`;
+}, { passive: false });
+$('tReset').addEventListener('pointerdown', event => {
+  event.preventDefault();
+  if (['racing', 'countdown'].includes(state)) respawnToTrack();
+}, { passive: false });
+for (const eventName of ['blur', 'pagehide']) addEventListener(eventName, () => {
+  for (const action of Object.values(touchHoldMap)) touch[action] = false;
 });
 const sound = new Sound();
 addEventListener('keydown',()=>{if(sound.ctx?.state==='suspended')sound.ctx.resume();},{capture:true});
