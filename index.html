@@ -85,7 +85,9 @@ const KNOWN = {
 
 // Fallback list if GitHub API is rate-limited on first load
 const FALLBACK_FOLDERS = [
-  "ruby","jingle-jam","berserk","snowed-in","restricted","ravenclaw","quotes-game","car-game"
+  "3dmidnight","berserk","car-game","dark-noel","drop-haul","horsy","jingle-jam",
+  "matcha-game","midnight-express","quotes games","ravenclaw","restricted",
+  "ruby","snowed-in","supermarket-game"
 ];
 
 const grid = document.getElementById("grid");
@@ -133,7 +135,7 @@ async function load(force){
   err.hidden = true;
   const cached = loadCache();
   if(!force && cached.data && Date.now() - cached.ts < TTL){
-    render(cached.data);
+    render([...new Set([...cached.data, ...FALLBACK_FOLDERS])].sort((a,b)=>a.localeCompare(b)));
     return;
   }
   note.textContent = "Loading games…";
@@ -150,14 +152,9 @@ async function load(force){
     saveCache({ts:Date.now(), data:folders});
     render(folders);
   }catch(e){
-    if(cached.data){
-      render(cached.data);
-      note.textContent = "Showing saved list (GitHub API limit hit).";
-    }else{
-      // Never show an empty page — use fallback list
-      render(FALLBACK_FOLDERS);
-      note.textContent = "Showing built-in list (GitHub API busy).";
-    }
+    // Keep known games in the list even when the GitHub API is unavailable.
+    render([...new Set([...(cached.data || []), ...FALLBACK_FOLDERS])].sort((a,b)=>a.localeCompare(b)));
+    note.textContent = "";
   }
 }
 
